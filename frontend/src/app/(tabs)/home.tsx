@@ -41,6 +41,10 @@ export default function HomeScreen() {
   const { userId } = useAuth();
   (console.log(userId));
 
+  // home screen
+  const handleDoneChange = (taskId: string, done: boolean) =>
+    setTasks((ts) => ts.map((t) => (t.taskId === taskId ? { ...t, done } : t)));
+
   const loadGoogleCalendarEvents = async () => {
     setCalendarLoading(true);
     try {
@@ -181,6 +185,7 @@ export default function HomeScreen() {
               endTime={task.endTime}
               done={task.done}
               backendUrl="https://shadowing-project.onrender.com"
+              onDoneChange={handleDoneChange}
             />
           ))}
           </ScrollView>

@@ -2,22 +2,17 @@ import React from 'react';
 import { useEffect, useState } from 'react';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { ActivityIndicator, StyleSheet, View, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, Text, ScrollView } from 'react-native';
 import {useAuth} from '@/lib/auth-context';
 import { useColorScheme } from 'react-native';
 import { Colors } from '@/constants/theme';
+import type { Recommendation } from "@/lib/recommendations";
+import { mapRec } from "@/lib/recommendations";
+import RecommendationCard from "@/components/recommentations"
 
 
-type Recommendation = {
-  reccomendationid: string;
-  taskid: string;
-  reason: string;
-  startdate:string;
-  enddate:string;
-  startTime: string;
-  endTime: string;
-  status: string;
-};
+
+
 export default function InsightsScreen() {
     const scheme = useColorScheme() ?? 'light';
     const theme = Colors[scheme];
@@ -27,13 +22,18 @@ export default function InsightsScreen() {
       const [tips, setTips] = useState<string[]>([]);
       const [loading, setLoading] = useState(true);
       const { userId } = useAuth();
+      const BACKEND_URL='https://shadowing-project.onrender.com';
+       const applyResponse = (json: any) => {
+        if (Array.isArray(json.recommendations)) setRecs(json.recommendations.map(mapRec));
+        if (Array.isArray(json.symptoms)) setSymptoms(json.symptoms.map(String));
+        if (Array.isArray(json.tips)) setTips(json.tips.map(String));
+    };
       useEffect(() => {
-        const backendUrl = 'https://shadowing-project.onrender.com';
         if(!userId){
         return;
         }
 
-        fetch(backendUrl, {headers:{ 'X-User-Id': userId!},})
+        fetch(BACKEND_URL, {headers:{ 'X-User-Id': userId!},})
         .then((response: Response) => {
             if (!response.ok) {
             throw new Error(`Backend request failed with HTTP ${response.status}`);
@@ -46,18 +46,7 @@ export default function InsightsScreen() {
             }
             setPhase(json.phase);
             if (Array.isArray(json.recommendations)) {
-            setRecs(
-                json.recommendations.map((recommendation: any) => ({
-                reccomendationid: String(recommendation.id),
-                taskid: String(recommendation.task_id),
-                reason: recommendation.reason ?? '',
-                startdate: recommendation.start_date ?? '',
-                enddate: recommendation.end_date ?? '',
-                startTime: recommendation.start_time ?? '',
-                endTime: recommendation.end_time ?? '',
-                status: recommendation.status,
-                }))
-            );
+                setRecs(json.recommendations.map(mapRec));
             }
             if (Array.isArray(json.symptoms)) {
             setSymptoms(json.symptoms.map((symptom: string) => String(symptom)));
@@ -95,10 +84,12 @@ export default function InsightsScreen() {
                     Your in your {phase} phase, so today you may feel:
                    </ThemedText>
                  </ThemedView>
+                                 <ScrollView>
                  <ThemedView style= {styles.symptomRows}>
                     {symptoms.map((symptom, index)=>(
                         <ThemedView key={index} style={styles.symptomContainers}>
-                            <Text style={{ color: Colors.light.insightButtonTextDefault, fontWeight: 'bold', fontSize: 16, textAlign: 'center' }}>
+                            <Text style={{ color: Colors.light.insightButtonTextDefault, fontWeight: 'bold', fontSize: 10, textAlign: 'center', textOverflow:'wrap',
+}}>
                             {symptom}
                             </Text>
                         </ThemedView>
@@ -107,6 +98,9 @@ export default function InsightsScreen() {
                 <Text style={styles.subheading}>
                     Recommendations
                 </Text>
+                {recs.map((rec) => (
+                    <RecommendationCard key={rec.id} rec={rec} backendUrl={BACKEND_URL} onChange={applyResponse} />
+                ))}
                 <Text style={styles.subheading}>
                     Tips
                 </Text>
@@ -120,6 +114,7 @@ export default function InsightsScreen() {
                         </ThemedView>
                     ))}
                 </ThemedView>
+                </ScrollView>
         </ThemedView>
     );
 }
@@ -166,36 +161,43 @@ const styles = StyleSheet.create({
     },
     symptomRows:{
         flexDirection:'row',
-        width:'80%',
-        justifyContent:'space-between',
+        width:'100%',
+        justifyContent:'center',
+        flexWrap:'wrap',
+        padding:20,
+        gap:20,
+        
+
     },
     symptomContainers:{
-        flex:1,
         padding:10,
         borderRadius:100,
         backgroundColor:Colors.light.popupBackground,
         justifyContent:'center',
-        alignContent:'center'
+        alignContent:'center',
+        maxWidth:150,
     },
     tipRows:{
         flexDirection:'row',
         flexWrap:'wrap',
         display:'flex',
-        width:'80%',
+        width:'100%',
         padding:20,
+        gap:20,
+        alignContent:'center',
+        justifyContent:'center',
     },
     tipContainers:{
-        flex:1,
         padding:10,
         borderRadius:10,
         backgroundColor:Colors.light.phaseBoxBackground,
         justifyContent:'center',
         alignContent:'center',
-        width:131,
-        height:112,
+        width:150,
+        height:140,
     },
     tipText:{
-        fontSize:16,
+        fontSize:12,
         color:"#FFFFFF",
         textAlign:'center',
         textOverflow:'wrap',

@@ -5,6 +5,7 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 
 load_dotenv()
+TODAY_ET = "(NOW() AT TIME ZONE 'America/New_York')::date"
 
 
 @contextmanager
@@ -55,7 +56,7 @@ def add_new_cycle(start_date, end_date, current, predicted, created_at, user_id)
         )
 def get_current_date():
     with get_cursor() as cur:
-        cur.execute("SELECT CURRENT_DATE AS current_date;")
+        cur.execute(f"SELECT {TODAY_ET} AS current_date;")
         return cur.fetchone()["current_date"]
 
 
@@ -64,11 +65,11 @@ def add_daily_insight(phase, user_id, symptom=None, Tips=None, Reccommendations=
         cur.execute("SELECT pg_advisory_xact_lock(4301, 1);")
         cur.execute(
             """INSERT INTO daily_insights (symptoms, recommendations, tips, task_ids, phase, daily_date, userid)
-               SELECT %s, %s, %s, %s, %s, CURRENT_DATE, %s
+               SELECT %s, %s, %s, %s, %s, %s, %s
                WHERE NOT EXISTS (
-                   SELECT 1 FROM daily_insights WHERE daily_date = CURRENT_DATE
+                   SELECT 1 FROM daily_insights WHERE daily_date = CURRENT_DATE AND userid = %s
                );""",
-            (symptom, Reccommendations, Tips, Task_ids, phase, user_id),
+            (symptom, Reccommendations, Tips, Task_ids, phase,TODAY_ET, user_id, user_id),
         )
 
 
@@ -76,17 +77,17 @@ def get_daily_insight(user_id):
     with get_cursor() as cur:
         cur.execute(
             """SELECT * FROM daily_insights
-               WHERE daily_date = CURRENT_DATE AND userid = %s
-               LIMIT 1;""", (user_id,)
+               WHERE daily_date = %s AND userid = %s
+               LIMIT 1;""", (TODAY_ET, user_id,)
         )
         return cur.fetchall()
 def delete_todays_insight(user_id):
     with get_cursor() as cur:
-        cur.execute("DELETE FROM daily_insights WHERE daily_date = CURRENT_DATE AND userid = %s;", (user_id,))
+        cur.execute("DELETE FROM daily_insights WHERE daily_date = %s AND userid = %s;", (TODAY_ET,user_id,))
 
 def check_daily_insight(user_id):
     with get_cursor() as cur:
-        cur.execute("SELECT COUNT(*) FROM daily_insights WHERE daily_date = CURRENT_DATE AND userid = %s;", (user_id,))
+        cur.execute("SELECT COUNT(*) FROM daily_insights WHERE daily_date = %s AND userid = %s;", (TODAY_ET,user_id,))
         num_insights = cur.fetchone()["count"]
         return num_insights > 0
 def add_task(task_name, task_description, task_location, task_start_date, task_end_date, task_start_time, task_end_time,user_id,external_id=None, source="manual"):
@@ -197,3 +198,30 @@ def todays_task_ids(user_id):
               AND end_date   >= (NOW() AT TIME ZONE 'America/New_York')::date;
         """, (user_id,))
         return [row["id"] for row in cur.fetchall()]
+
+def dismiss_recommendation(rec_id, user_id):
+    with get_cursor() as cur:
+        cur.execute(
+            "UPDATE recommendation SET status = 'dismissed' WHERE id = %s AND userid = %s AND status = 'pending';",
+            (rec_id, user_id),
+        )
+        return cur.rowcount
+def apply_recommendation(rec_id, user_id):
+    with get_cursor() as cur:
+        cur.execute("""
+            UPDATE task t
+            SET start_date = r.start_date,
+                end_date   = r.end_date,
+                start_time = r.start_time,
+                end_time   = r.end_time
+            FROM recommendation r
+            WHERE r.id = %s AND r.userid = %s AND r.status = 'pending'
+              AND t.id = r.task_id AND t.userid = %s AND t.done = false;
+        """, (rec_id, user_id, user_id))
+        if cur.rowcount == 0:
+            return False
+        cur.execute(
+            "UPDATE recommendation SET status = 'applied' WHERE id = %s AND userid = %s;",
+            (rec_id, user_id),
+        )
+        return True
