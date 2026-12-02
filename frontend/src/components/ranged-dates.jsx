@@ -2,6 +2,32 @@ import moment from 'moment';
 
 const CURRENT_COLOR = '#D662B7';
 const PREDICTED_COLOR = '#EBB0DC'; 
+const SELECTED_CYCLE_COLOR = '#B0438F';  // a selected day that is also a cycle day
+const SELECTED_NONE_COLOR = '#D9D9D9';   // a selected day with no cycle
+
+// merge task dots into the cycle marks: { '2026-12-03': [{ key, color }] }
+export const withDots = (marks, dotsByDay) => {
+  const out = { ...marks };
+  Object.entries(dotsByDay).forEach(([day, dots]) => {
+    out[day] = { ...out[day], dots };
+  });
+  return out;
+};
+
+// highlight the chosen day: darker pink on a cycle day, grey otherwise
+export const withSelection = (marks, day) => {
+  const existing = marks[day];
+  const isCycleDay = !!existing?.selectedColor;
+  return {
+    ...marks,
+    [day]: {
+      ...existing,
+      selected: true,
+      selectedColor: isCycleDay ? SELECTED_CYCLE_COLOR : SELECTED_NONE_COLOR,
+      selectedTextColor: isCycleDay ? 'white' : 'black',
+    },
+  };
+};
 const getMarkedRange = (startDateStr, endDateStr, color = CURRENT_COLOR) => {
   const end = moment(endDateStr);
   const current = moment(startDateStr);

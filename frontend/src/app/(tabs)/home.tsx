@@ -41,6 +41,10 @@ export default function HomeScreen() {
   const { userId } = useAuth();
   (console.log(userId));
 
+  // home screen
+  const handleDoneChange = (taskId: string, done: boolean) =>
+    setTasks((ts) => ts.map((t) => (t.taskId === taskId ? { ...t, done } : t)));
+
   const loadGoogleCalendarEvents = async () => {
     setCalendarLoading(true);
     try {
@@ -123,9 +127,9 @@ export default function HomeScreen() {
             
             </ThemedText>
             <ThemedView style={styles.divider} />
-            <ThemedText type="code" style={[styles.code, { color: theme.headerText }]}>
+            <Text style={styles.code}>
               Here's today's schedule.
-            </ThemedText>
+            </Text>
           </ThemedView>
           {phase && <DailyPhase phase={phase} />}
           <ThemedView style={styles.tasks_container}>
@@ -181,6 +185,7 @@ export default function HomeScreen() {
               endTime={task.endTime}
               done={task.done}
               backendUrl="https://shadowing-project.onrender.com"
+              onDoneChange={handleDoneChange}
             />
           ))}
           </ScrollView>
@@ -228,7 +233,7 @@ const styles = StyleSheet.create({
         lineHeight: 25,
     },
     code: {
-        textTransform: 'uppercase',
+        color: Colors.light.headerText,
         fontSize: 16,
     },
     tasks_container: {

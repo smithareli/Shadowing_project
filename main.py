@@ -6,7 +6,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, model_validator
 from database_access import (
     pull_data, pull_history, check_cycle, check_daily_insight, get_daily_insight,
-    replace_current_cycle, delete_todays_insight, get_tasks, add_task, get_goals, add_goals, set_task_done, get_pending_recommendations
+    replace_current_cycle, delete_todays_insight, get_tasks, add_task, get_goals, add_goals, set_task_done, get_pending_recommendations, apply_recommendation, dismiss_recommendation,
+    get_tasks_between
 )
 from gemini_calls import predict_next_cycles, predict_daily_insights
 from fastapi.middleware.cors import CORSMiddleware
@@ -44,7 +45,7 @@ def build_response(user_id):
     insights = get_daily_insight(user_id)
     ensure_recommendations(user_id)
     tasks = get_tasks(user_id)
-    return {"cycles": cycles, "phase": insights[0]["phase"] if insights else None, "tasks": tasks, "recommendations": get_pending_recommendations(user_id),}
+    return {"cycles": cycles, "phase": insights[0]["phase"] if insights else None,"tips": insights[0]["tips"] if insights else None, "symptoms": insights[0]["symptoms"] if insights else None, "tasks": tasks, "recommendations": get_pending_recommendations(user_id),}
 
 class CurrentCycleIn(BaseModel):
     dates: list[date]
@@ -158,3 +159,22 @@ def auth_complete():
 @app.get("/goals")
 def goals_route(user_id:str = Depends(current_user_id)):
     return get_goals(user_id)
+class RecActionIn(BaseModel):
+    id: int
+
+@app.post("/accept-rec")
+def accept_rec(body: RecActionIn, user_id: str = Depends(current_user_id)):
+    if not apply_recommendation(body.id, user_id):    
+        raise HTTPException(status_code=404, detail="Recommendation unavailable")
+    return build_response(user_id)
+
+@app.post("/reject-rec")
+def reject_rec(body: RecActionIn, user_id: str = Depends(current_user_id)):
+    dismiss_recommendation(body.id, user_id)
+    return build_response(user_id)
+
+@app.get("/tasks")
+def tasks_in_range(start: date, end: date, user_id: str = Depends(current_user_id)):
+    if end < start or (end - start).days > 62:
+        raise HTTPException(status_code=400, detail="Invalid range")
+    return {"tasks": get_tasks_between(user_id, start, end)}

@@ -1,7 +1,6 @@
 import React, {useState, useEffect} from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import { Colors } from '@/constants/theme';
-import { Ionicons } from '@expo/vector-icons';
 import { ThemedView } from "./themed-view";
 import { useAuth } from "@/lib/auth-context";
 function formatTime(value?: string): string {
@@ -36,17 +35,23 @@ type TaskProps = {
     endTime: string;
     done?:boolean;
     backendUrl:string;
+    onDoneChange?: (taskId: string, done: boolean) => void;
+
 };
-export default function TaskUI({ taskId, title, description, startTime, endTime, done=false, backendUrl }: TaskProps) {
+export default function TaskUI({ taskId, title, description, startTime, endTime, done=false, backendUrl, onDoneChange }: TaskProps) {
    
     const [isEnabled, setIsEnabled] = useState(done);
+    const [busy, setBusy] = useState(false);
     const {userId}= useAuth();
+
     useEffect(() => setIsEnabled(done), [done]);
 
     const handleClicked = async() =>{
+        if (busy) return;
         if (!userId) return Alert.alert("Error", "You need to be signed in.");
         const next= !isEnabled;
         setIsEnabled(next);
+        setBusy(true);
         try {
             const response = await fetch(`${backendUrl}/mark-done`, {
             method: "POST",
@@ -54,11 +59,14 @@ export default function TaskUI({ taskId, title, description, startTime, endTime,
             body: JSON.stringify({id: Number(taskId), done:next}),
             });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            onDoneChange?.(taskId, next);
             } catch (error) {
                 console.error("Error submitting task:", error);
                 setIsEnabled(!next);
                 Alert.alert("Error", "Failed to submit task. Please try again.");
-            } 
+            } finally {
+            setBusy(false);
+        }
         };
     
 
@@ -81,7 +89,7 @@ export default function TaskUI({ taskId, title, description, startTime, endTime,
                 </View>
             </TouchableOpacity>
             <View style={styles.rows}>
-                <Text style={styles.taskTitle}>{title}</Text>
+                <Text style={[styles.taskTitle, isEnabled && styles.taskTitleDone]}>{title}</Text>
                 <Text style={styles.taskTime}>{formatTimeRange(startTime, endTime)}</Text>
             </View>            
         </View>
@@ -94,9 +102,6 @@ const styles = StyleSheet.create({
         paddingTop: 15,
         paddingHorizontal:10,
         verticalAlign: "middle",
-        //borderBottomWidth: 1,
-        //borderBottomColor: "#ccc",
-        //flexDirection: "row",
         backgroundColor: Colors.light.taskitemBackground,
         
         
@@ -148,5 +153,9 @@ const styles = StyleSheet.create({
       marginVertical: 10,
       alignSelf:"center",
       padding:0,
+    },
+    taskTitleDone: { 
+        textDecorationLine: 'line-through', 
+        opacity: 0.6 
     },
 });
