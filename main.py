@@ -6,7 +6,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, model_validator
 from database_access import (
     pull_data, pull_history, check_cycle, check_daily_insight, get_daily_insight,
-    replace_current_cycle, delete_todays_insight, get_tasks, add_task, get_goals, add_goals, set_task_done, get_pending_recommendations, apply_recommendation, dismiss_recommendation
+    replace_current_cycle, delete_todays_insight, get_tasks, add_task, get_goals, add_goals, set_task_done, get_pending_recommendations, apply_recommendation, dismiss_recommendation,
+    get_tasks_between
 )
 from gemini_calls import predict_next_cycles, predict_daily_insights
 from fastapi.middleware.cors import CORSMiddleware
@@ -171,3 +172,9 @@ def accept_rec(body: RecActionIn, user_id: str = Depends(current_user_id)):
 def reject_rec(body: RecActionIn, user_id: str = Depends(current_user_id)):
     dismiss_recommendation(body.id, user_id)
     return build_response(user_id)
+
+@app.get("/tasks")
+def tasks_in_range(start: date, end: date, user_id: str = Depends(current_user_id)):
+    if end < start or (end - start).days > 62:
+        raise HTTPException(status_code=400, detail="Invalid range")
+    return {"tasks": get_tasks_between(user_id, start, end)}

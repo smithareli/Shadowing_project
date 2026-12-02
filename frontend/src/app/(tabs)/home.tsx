@@ -127,9 +127,9 @@ export default function HomeScreen() {
             
             </ThemedText>
             <ThemedView style={styles.divider} />
-            <ThemedText type="code" style={[styles.code, { color: theme.headerText }]}>
+            <Text style={styles.code}>
               Here's today's schedule.
-            </ThemedText>
+            </Text>
           </ThemedView>
           {phase && <DailyPhase phase={phase} />}
           <ThemedView style={styles.tasks_container}>
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
         lineHeight: 25,
     },
     code: {
-        textTransform: 'uppercase',
+        color: Colors.light.headerText,
         fontSize: 16,
     },
     tasks_container: {

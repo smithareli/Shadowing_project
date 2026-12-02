@@ -39,10 +39,10 @@ export default function RecommendationCard({  rec, backendUrl, onChange }: Props
     
     return(
         <ThemedView style={styles.recContainer}>
-            <Text style={[styles.recText, {fontWeight: 'bold'}]}>
+            <Text style={[styles.recText, {fontWeight: 'bold', paddingBottom:10}]}>
                 Move "{rec.taskName}"
             </Text>
-            <Text style={styles.recText}>
+            <Text style={[styles.recText, {paddingBottom:5}]}>
                 {formatDay(rec.startTime)} · {formatTimeRange(rec.startTime, rec.endTime)}
             </Text>
             {rec.reason ? <Text style={styles.recReason}>{rec.reason}</Text> : null}
@@ -69,10 +69,11 @@ const styles = StyleSheet.create({
             },
 
             recContainer:{
-                width:'90%',
+                width:'100%',
                 padding:20,
-                color:Colors.light.taskitemBackground,
+                backgroundColor:"#E2CDC8",
                 borderRadius:10,
+
             },
             recText:{
                 fontSize:16,
@@ -106,7 +107,9 @@ const styles = StyleSheet.create({
 
             },
             row:{
+                paddingTop: 10,
                 flexDirection:'row',
+                gap: 10,
             }
 
         })

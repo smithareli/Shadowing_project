@@ -80,9 +80,9 @@ export default function InsightsScreen() {
                    
                    </ThemedText>
                    <ThemedView style={styles.divider} />
-                   <ThemedText type="code" style={[styles.code, { color: theme.headerText }]}>
+                   <Text style={styles.code}>
                     Your in your {phase} phase, so today you may feel:
-                   </ThemedText>
+                   </Text>
                  </ThemedView>
                                  <ScrollView>
                  <ThemedView style= {styles.symptomRows}>
@@ -98,9 +98,11 @@ export default function InsightsScreen() {
                 <Text style={styles.subheading}>
                     Recommendations
                 </Text>
-                {recs.map((rec) => (
-                    <RecommendationCard key={rec.id} rec={rec} backendUrl={BACKEND_URL} onChange={applyResponse} />
-                ))}
+                <View style={{ gap: 10, paddingVertical: 10 }}>
+                    {recs.map((rec) => (
+                        <RecommendationCard key={rec.id} rec={rec} backendUrl={BACKEND_URL} onChange={applyResponse} />
+                    ))}
+                </View>
                 <Text style={styles.subheading}>
                     Tips
                 </Text>
@@ -150,9 +152,9 @@ const styles = StyleSheet.create({
         lineHeight: 25,
     },
     code: {
-        textTransform: 'uppercase',
+        color: Colors.light.headerText,
         fontSize: 16,
-    },
+    }, 
     divider:{
       height: 3,
       width:'50%',
