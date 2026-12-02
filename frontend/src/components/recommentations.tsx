@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
             recContainer:{
                 width:'100%',
                 padding:20,
-                backgroundColor:"#E2CDC8",
+                backgroundColor:'#edc1bf',
                 borderRadius:10,
 
             },

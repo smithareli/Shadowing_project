@@ -3,8 +3,8 @@ import moment from 'moment';
 const CURRENT_COLOR = '#D662B7';
 const PREDICTED_COLOR = '#EBB0DC'; 
 const SELECTED_CYCLE_COLOR = '#B0438F';  // a selected day that is also a cycle day
-const SELECTED_NONE_COLOR = '#D9D9D9';   // a selected day with no cycle
-const LATE_COLOR = '#BDBDBD';
+const SELECTED_NONE_COLOR = '#bebbbb';   // a selected day with no cycle
+const LATE_COLOR = '#9c9b9b';
 
 
 // merge task dots into the cycle marks: { '2026-12-03': [{ key, color }] }

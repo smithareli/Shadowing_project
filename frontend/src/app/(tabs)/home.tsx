@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     tasks_container: {
         padding: 10,
         width: '100%',
-        backgroundColor: Colors.light.taskListBackground,
+        backgroundColor: '#edd4d1',
         borderRadius: 10,
         marginTop: 20,
         gap: 0,
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 0,
         paddingBottom:0,
-        backgroundColor: Colors.light.taskListBackground,
+        backgroundColor: '#edd4d1',
     },
     button_container: {
         borderRadius: 10,
@@ -279,11 +279,10 @@ const styles = StyleSheet.create({
     addbuttoncontainer: {
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: Colors.light.addtaskbuttonDefault,
-      width:55,
-      height:55,
-      borderTopLeftRadius: 10,
-      borderTopRightRadius:10,
+      backgroundColor: '#edc1bf',
+      borderRadius: 10,
+      width: 44,
+      height: 44,
 
     },
     taskListContainer:{
@@ -291,7 +290,7 @@ const styles = StyleSheet.create({
       minHeight: 200,       
       padding: 12,         
       borderRadius: 8,
-      backgroundColor: Colors.light.taskitemBackground,
+      backgroundColor: '#edc1bf',
       alignContent:"flex-start",
       justifyContent:"flex-start"
 

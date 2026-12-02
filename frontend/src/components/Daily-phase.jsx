@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
         padding: 10,
         borderRadius: 100,
         width:57,
-        backgroundColor: Colors.light.insightButtonDefault,
+        backgroundColor: '#edc1bf',
         justifyContent: 'center',
         alignItems: 'center',
         

@@ -20,10 +20,10 @@ export default function EditCycleUI({ editMode, saving, onEdit, onSave, onCancel
     return (
         <View style= {styles.row}>
             <Pressable style= {[styles.button, styles.save]} onPress={onSave} disabled={saving}>
-                <Text>{saving ? 'Saving...' : 'Save'}</Text>
+                <Text style={{ color: '#1F092A' }}>{saving ? 'Saving...' : 'Save'}</Text>
             </Pressable>
             <Pressable style= {[styles.button, styles.cancel]} onPress={onCancel}>
-                <Text>Cancel</Text>
+                <Text style={{ color: '#E8CFDA' }}>Cancel</Text>
             </Pressable>
         </View>
     );
@@ -32,7 +32,7 @@ export default function EditCycleUI({ editMode, saving, onEdit, onSave, onCancel
 const styles = StyleSheet.create({
     row: { alignItems: 'center', gap: 10, marginTop: 16 },
     button: { paddingVertical: 12, paddingHorizontal: 32, borderRadius: 8, marginTop: 16 },
-    edit: { backgroundColor: '#d9d9d9' },
-    save: { backgroundColor: '#d9d9d9', marginTop: 0 },
-    cancel: { backgroundColor: '#757575', marginTop: 0 },
+    edit: { backgroundColor: '#E8CFDA' },
+    save: { backgroundColor: '#E8CFDA', marginTop: 0 },
+    cancel: { backgroundColor: '#1F092A', marginTop: 0 },
 });

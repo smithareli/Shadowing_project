@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
         paddingTop: 15,
         paddingHorizontal:10,
         verticalAlign: "middle",
-        backgroundColor: Colors.light.taskitemBackground,
+        backgroundColor: '#edc1bf',
         
         
     },

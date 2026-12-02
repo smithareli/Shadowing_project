@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ThemedView } from '@/components/themed-view';
+
 import { Calendar } from 'react-native-calendars';
 import { useFocusEffect } from 'expo-router';
 import { toMarkedDates, toDraftMarkedDates, withDots, withSelection } from '../../components/ranged-dates';
@@ -88,11 +90,11 @@ export default function Explore() {
           markedDates={markedDates}
           theme={{
             todayTextColor: '#50cebb',
-            backgroundColor: '#f0f0f0',
-            calendarBackground: '#f0f0f0',
-            textSectionTitleColor: '#000000',
-            dayTextColor: '#000000',
-            arrowColor: '#000000',
+            backgroundColor: '#E8CFDA',
+            calendarBackground: '#E8CFDA',
+            textSectionTitleColor: '#561532',
+            dayTextColor: '#561532',
+            arrowColor: '#561532',
           }}
         />
       </View>
@@ -108,6 +110,8 @@ export default function Explore() {
       {!editMode && (
         <View style={styles.tasksSection}>
           <Text style={styles.tasksHeading}>Tasks</Text>
+          <ThemedView style={styles.divider} />
+          
           {dayTasks.length === 0 ? (
             <Text style={styles.empty}>Nothing scheduled for this day.</Text>
           ) : (
@@ -139,7 +143,7 @@ const styles = StyleSheet.create({
   },
   scroll: { 
     flex: 1, 
-    backgroundColor: '#f0f0f0' 
+    backgroundColor: '#561532' 
   },
   scrollContent: { 
     alignItems: 'center', 
@@ -150,7 +154,7 @@ const styles = StyleSheet.create({
     width: '90%', 
     maxWidth: 420, 
     alignSelf: 'center', 
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#E8CFDA',
     alignItems: 'center', 
     paddingVertical: 12,
     shadowColor: '#000000', 
@@ -164,18 +168,22 @@ const styles = StyleSheet.create({
   textAlign: 'center', 
   fontSize: 24, 
   fontWeight: 'normal', 
-  marginBottom: 15 
+  marginBottom: 15, 
+  color:'#561532',
 },
   tasksSection: { 
   width: '90%', 
   maxWidth: 420, 
-  marginTop: 24 
+  marginTop: 24,
+  backgroundColor: '#edc1bf',
+  padding:20,
+  borderRadius: 8,
 },
   tasksHeading: { 
   fontSize: 22, 
   fontWeight: '700', 
-  color: '#444444', 
-  marginBottom: 12 
+  color: '#1F092A', 
+  marginBottom: 6 
 },
   empty: { 
   color: '#888888', 
@@ -197,27 +205,33 @@ const styles = StyleSheet.create({
   },
   taskMeta: { 
   fontSize: 12, 
-  color: '#888888' 
+  color: '#535353' 
 },
   taskName: { 
   fontSize: 16, 
   fontWeight: '700', 
-  color: '#333333', 
+  color: '#1F092A',
   marginVertical: 2 
 },
   taskDone: { 
     textDecorationLine: 'line-through', 
-    color: '#999999', 
+    color: '#535353', 
     fontWeight: '400' 
   },
   chip: {
     alignSelf: 'flex-start', 
     fontSize: 12, 
-    color: '#666666', 
-    backgroundColor: '#E6E6E6',
+    color: '#FFFFFF', 
+    backgroundColor: '#1f092ac9',
     paddingHorizontal: 10, 
     paddingVertical: 3, 
     borderRadius: 10,
     overflow: 'hidden',
   },
+  divider:{
+        height: 3,
+        width:'100%',
+        backgroundColor: '#FDF4F2',
+        marginVertical: 5,
+      },
 });
