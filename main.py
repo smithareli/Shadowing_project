@@ -9,7 +9,7 @@ from database_access import (
     replace_current_cycle, delete_todays_insight, get_tasks, add_task, get_goals, add_goals, set_task_done, get_pending_recommendations, apply_recommendation, dismiss_recommendation,
     get_tasks_between
 )
-from gemini_calls import predict_next_cycles, predict_daily_insights
+from gemini_calls import predict_daily_insights
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from calendar_access import get_calendar_events
