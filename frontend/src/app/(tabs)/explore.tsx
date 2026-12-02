@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { ThemedView } from '@/components/themed-view';
+import { ThemedText } from '@/components/themed-text';
+import { Colors } from '@/constants/theme';
 
 import { Calendar } from 'react-native-calendars';
 import { useFocusEffect } from 'expo-router';
@@ -21,6 +23,8 @@ const windowFor = (year: number, month: number) => {
 
 export default function Explore() {
   const { userId } = useAuth();
+  const scheme = useColorScheme() ?? 'light';
+  const theme = Colors[scheme];
   const [selectedDate, setSelectedDate] = useState(() => ymd(new Date()));   // today is selected on open
   const [loading, setLoading] = useState(true);
   const [cycles, setCycles] = useState<Cycle[]>([]);
@@ -79,9 +83,15 @@ export default function Explore() {
     : new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={styles.container}>
-        <Text style={styles.header}>Calendar</Text>
+    <ThemedView style={[styles.screen, { backgroundColor: theme.background }]}>
+      <ThemedView style={styles.title_container}>
+        <ThemedText type="title" style={[styles.title, { color: theme.headerText, paddingTop: 60,}]}>
+          {"Calendar"}
+        </ThemedText>
+        <ThemedView style={styles.divider} />
+      </ThemedView>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.container}>
         <Calendar
           firstDay={1}
           markingType="multi-dot"
@@ -97,40 +107,41 @@ export default function Explore() {
             arrowColor: '#561532',
           }}
         />
-      </View>
-
-      <EditCycleUI
-        editMode={editMode}
-        saving={isSaving}
-        onEdit={startEditing}
-        onSave={save}
-        onCancel={cancel}
-      />
-
-      {!editMode && (
-        <View style={styles.tasksSection}>
-          <Text style={styles.tasksHeading}>Tasks</Text>
-          <ThemedView style={styles.divider} />
-          
-          {dayTasks.length === 0 ? (
-            <Text style={styles.empty}>Nothing scheduled for this day.</Text>
-          ) : (
-            dayTasks.map((t) => (
-              <View key={t.id} style={styles.taskRow}>
-                <View style={[styles.bullet, { backgroundColor: t.done ? '#BDBDBD' : '#4A90E2' }]} />
-                <View style={styles.taskBody}>
-                  <Text style={styles.taskMeta}>
-                    {dayLabel}{t.startTime ? `, ${formatTime(t.startTime)}` : ''}
-                  </Text>
-                  <Text style={[styles.taskName, t.done && styles.taskDone]}>{t.name}</Text>
-                  {t.location ? <Text style={styles.chip}>{t.location}</Text> : null}
-                </View>
-              </View>
-            ))
-          )}
         </View>
-      )}
-    </ScrollView>
+
+        <EditCycleUI
+          editMode={editMode}
+          saving={isSaving}
+          onEdit={startEditing}
+          onSave={save}
+          onCancel={cancel}
+        />
+
+        {!editMode && (
+          <View style={styles.tasksSection}>
+            <Text style={styles.tasksHeading}>Tasks</Text>
+            <ThemedView style={styles.divider} />
+
+            {dayTasks.length === 0 ? (
+              <Text style={styles.empty}>Nothing scheduled for this day.</Text>
+            ) : (
+              dayTasks.map((t) => (
+                <View key={t.id} style={styles.taskRow}>
+                  <View style={[styles.bullet, { backgroundColor: t.done ? '#BDBDBD' : '#4A90E2' }]} />
+                  <View style={styles.taskBody}>
+                    <Text style={styles.taskMeta}>
+                      {dayLabel}{t.startTime ? `, ${formatTime(t.startTime)}` : ''}
+                    </Text>
+                    <Text style={[styles.taskName, t.done && styles.taskDone]}>{t.name}</Text>
+                    {t.location ? <Text style={styles.chip}>{t.location}</Text> : null}
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+        )}
+      </ScrollView>
+    </ThemedView>
   );
 }
 
@@ -141,15 +152,40 @@ const styles = StyleSheet.create({
     alignItems: 'center', 
     justifyContent: 'center' 
   },
-  scroll: { 
-    flex: 1, 
-    backgroundColor: '#561532' 
+  screen: {
+    flex: 1,
+        justifyContent: 'flex-start',
+        flexDirection: 'column',
+        alignItems: 'center',
+        padding: 20,
+        
   },
-  scrollContent: { 
-    alignItems: 'center', 
-    paddingHorizontal: 12, 
-    paddingTop: 100, 
-    paddingBottom: 140 },
+  title_container: {
+      display:'flex',
+      justifyContent: 'flex-start',
+      alignItems: 'flex-start',
+      width: '100%',
+      gap:'16px',
+      
+      paddingBottom: 20,
+      
+    },
+  title: {
+        //textAlign: 'center',
+        fontSize: 24,
+        padding:0,
+        lineHeight: 25,
+    },
+  scroll: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: '#561532',
+  },
+  scrollContent: {
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingBottom: 140,
+  },
   container: {
     width: '90%', 
     maxWidth: 420, 
@@ -229,9 +265,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   divider:{
-        height: 3,
-        width:'100%',
-        backgroundColor: '#FDF4F2',
-        marginVertical: 5,
-      },
+      height: 3,
+      width:'50%',
+      backgroundColor: Colors.light.divider,
+      marginVertical: 10,
+    },
 });

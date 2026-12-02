@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import {Modal, View, Text, TextInput, Pressable, StyleSheet, Image, Platform, Alert} from "react-native";
+import {Modal, View, Text, TextInput, Pressable, StyleSheet, Image, Platform, Alert, ScrollView} from "react-native";
 import {useEffect} from "react";
 import {ActivityIndicator} from "react-native";
 import { Keyboard, TouchableWithoutFeedback } from "react-native";
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import { Colors } from '@/constants/theme';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useAuth } from "@/lib/auth-context";
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
     backendUrl:string;
     initialData?: any;
 };
-type PickerField = "start_date" | "end_date" | null;
+type PickerField = "start_date" | "end_date" | "start_time" | "end_time" | null;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -37,6 +37,15 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
     const [isSubmitting, setIsSubmitting] = useState(false);
     const pad = (n: number) => String(n).padStart(2, "0");
     const toYMD = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const toHHMM = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const toTimePickerDate = (time: string) => {
+        const date = new Date();
+        if (TIME_RE.test(time)) {
+            const [hours, minutes] = time.split(":").map(Number);
+            date.setHours(hours, minutes, 0, 0);
+        }
+        return date;
+    };
     const [picker, setPicker] = useState<PickerField>(null);
     
     useEffect(() => {
@@ -96,7 +105,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 size={30}
                                 color={Colors.light.addtaskbuttoniconDefault}/>
                             </Pressable>
-                            <Text> Add Task</Text>
+                            <Text style= {styles.popupTitle}> Add Task</Text>
                             <Pressable style={styles.promptButton} onPress={handleSubmit} disabled={isSubmitting}>
                                 {isSubmitting ? (
                                     <ActivityIndicator />
@@ -105,11 +114,13 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 )}
                             </Pressable>
                         </View>
-                        
+                        <ScrollView>
+
                         <TextInput
                             style={styles.input}
                             placeholder="Title"
                             value={taskData.title}
+                            placeholderTextColor='#000000'
                             onChangeText={(text) => setTaskData({...taskData, title: text})}
                         />
                         <Text> Select Start Date</Text>
@@ -122,7 +133,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 style={webDateInputStyle}
                             />
                         ) : (
-                            <Pressable style={styles.input} onPress={() => setPicker("start_date")}>
+                            <Pressable style={styles.input} onPress={picker=="start_date" ? () => setPicker(null) : () => setPicker("start_date")}>
                                 <Text>{taskData.start_date || "Start date"}</Text>
                             </Pressable>
                         )}
@@ -130,7 +141,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                             <DateTimePicker
                                 value={taskData[picker] ? new Date(`${taskData[picker]}T12:00:00`) : new Date()}
                                 mode="date"
-                                display={Platform.OS === "ios" ? "compact" : "default"}
+                                display={Platform.OS === "ios" ? "spinner" : "default"}
                                 onChange={(event, selectedDate) => {
                                     if (event.type === "set" && selectedDate) {
                                         setTaskData({ ...taskData, [picker]: toYMD(selectedDate) });
@@ -138,6 +149,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                     setPicker(null);
                                 }}
                             />
+                        
                         )}
                         <Text> Select End Date</Text>
                         {Platform.OS === "web" ? (
@@ -149,7 +161,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 style={webDateInputStyle}
                             />
                         ) : (
-                            <Pressable style={styles.input} onPress={() => setPicker("end_date")}>
+                            <Pressable style={styles.input} onPress={picker=="end_date" ? () => setPicker(null) : () => setPicker("end_date")}>
                                 <Text>{taskData.end_date || "End date"}</Text>
                             </Pressable>
                         )}
@@ -157,7 +169,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                             <DateTimePicker
                                 value={taskData[picker] ? new Date(`${taskData[picker]}T12:00:00`) : new Date()}
                                 mode="date"
-                                display={Platform.OS === "ios" ? "compact" : "default"}
+                                display={Platform.OS === "ios" ? "spinner" : "default"}
                                 onChange={(event, selectedDate) => {
                                     if (event.type === "set" && selectedDate) {
                                         setTaskData({ ...taskData, [picker]: toYMD(selectedDate) });
@@ -166,6 +178,61 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 }}
                             />
                         )}
+                        <Text> Select Start Time</Text>
+                        {Platform.OS === "web" ? (
+                            <input
+                                aria-label="Start time"
+                                type="time"
+                                value={taskData.startTime || ""}
+                                onChange={(event) => setTaskData({ ...taskData, startTime: event.currentTarget.value })}
+                                style={webDateInputStyle}
+                            />
+                        ) : (
+                            <Pressable style={styles.input} onPress={picker=="start_time" ? () => setPicker(null) : () => setPicker("start_time")}>
+                                <Text>{taskData.startTime || "Start time"}</Text>
+                            </Pressable>
+                        )}
+                        {picker=="start_time" && (
+                            <DateTimePicker
+                                value={toTimePickerDate(taskData.startTime || "")}
+                                mode="time"
+                                display={Platform.OS === "ios" ? "spinner" : "default"}
+                                onChange={(event, selectedDate) => {
+                                    if (event.type === "set" && selectedDate) {
+                                        setTaskData({ ...taskData, startTime: toHHMM(selectedDate) });
+                                    }
+                                    setPicker(null);
+                                }}
+                            />
+                        )}
+                        <Text> Select End Time</Text>
+                        {Platform.OS === "web" ? (
+                            <input
+                                aria-label="End time"
+                                type="time"
+                                value={taskData.endTime || ""}
+                                onChange={(event) => setTaskData({ ...taskData, endTime: event.currentTarget.value })}
+                                style={webDateInputStyle}
+                            />
+                        ) : (
+                            <Pressable style={styles.input} onPress={picker=="end_time" ? () => setPicker(null) : () => setPicker("end_time")}>
+                                <Text>{taskData.endTime || "End time"}</Text>
+                            </Pressable>
+                        )}
+                        {picker=="end_time" && (
+                            <DateTimePicker
+                                value={toTimePickerDate(taskData.endTime || "")}
+                                mode="time"
+                                display={Platform.OS === "ios" ? "spinner" : "default"}
+                                onChange={(event, selectedDate) => {
+                                    if (event.type === "set" && selectedDate) {
+                                        setTaskData({ ...taskData, endTime: toHHMM(selectedDate) });
+                                    }
+                                    setPicker(null);
+                                }}
+                            />
+                        )}
+                        {/*
                         <TextInput
                             style={styles.input}
                             placeholder="Start Time"
@@ -178,13 +245,15 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                             value={taskData.endTime}
                             onChangeText={(text) => setTaskData({...taskData, endTime: text})}
                         />
+                        */}
                         <TextInput
                             style={styles.input}
                             placeholder="Description"
+                            placeholderTextColor='#000000'
                             value={taskData.description}
                             onChangeText={(text) => setTaskData({...taskData, description: text})}
                         />
-                        
+                        </ScrollView>
                     </View>
                 </View>
             </TouchableWithoutFeedback>
@@ -224,7 +293,7 @@ const styles = StyleSheet.create({
         promptButton: {
             height: 45,
             borderRadius: 10,
-            backgroundColor: Colors.light.popupBackground,
+            //backgroundColor: Colors.light.popupBackground,
             justifyContent: "center",
             alignItems: "center",
 
@@ -244,7 +313,7 @@ const styles = StyleSheet.create({
             height: Platform.OS === "web" ? "auto" : "70%",
             maxHeight: "90%",
             padding: 20,
-            backgroundColor: Colors.light.popupBackground,
+            backgroundColor: '#edd4d1',
             borderRadius: 12,
             alignContent:'center',
             //justifyContent:'center',
@@ -315,6 +384,12 @@ const styles = StyleSheet.create({
         },
         cancelText: {
             textAlign: "center",
+            color: Colors.light.taskListText,
+        },
+        popupTitle: {
+            fontSize: 20,
+            fontWeight: "600",
+            marginBottom: 12,
             color: Colors.light.taskListText,
         },
         });

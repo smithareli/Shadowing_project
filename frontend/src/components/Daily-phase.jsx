@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
         width: '100%',
         borderRadius:25,
         backgroundColor: Colors.light.phaseBoxBackground,
-        width:'100%',
         justifyContent: 'center',
         alignItems: 'center',
 

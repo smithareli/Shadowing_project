@@ -75,25 +75,30 @@ export default function InsightsScreen() {
     return (
         <ThemedView style={[styles.container, { backgroundColor: theme.background }]}>
                  <ThemedView style={styles.title_container}>
-                   <ThemedText type="title" style={[styles.title, { color: theme.headerText }]}>
+                   <ThemedText type="title" style={[styles.title, { color: theme.headerText, paddingTop: 60, }]}>
                      {"Weekly's Insights"}
                    
                    </ThemedText>
                    <ThemedView style={styles.divider} />
+                   </ThemedView>
+                   <ScrollView>
+                <ThemedView style={styles.section}>
+                   <ThemedView style={styles.title_container}>
                    <Text style={styles.code}>
-                    Your in your {phase} phase, so today you may feel:
+                    You're in your {phase} phase, so today you may feel:
                    </Text>
                  </ThemedView>
-                                 <ScrollView>
+                                 
                  <ThemedView style= {styles.symptomRows}>
                     {symptoms.map((symptom, index)=>(
                         <ThemedView key={index} style={styles.symptomContainers}>
-                            <Text style={{ color: Colors.light.insightButtonTextDefault, fontWeight: 'bold', fontSize: 10, textAlign: 'center', textOverflow:'wrap',
+                            <Text style={{ color: '#492A58', fontWeight: 'bold', fontSize: 14, textAlign: 'center', textOverflow:'wrap',
 }}>
                             {symptom}
                             </Text>
                         </ThemedView>
                         ))}
+                 </ThemedView>
                  </ThemedView>
                 <Text style={styles.subheading}>
                     Recommendations
@@ -141,7 +146,7 @@ const styles = StyleSheet.create({
       alignItems: 'flex-start',
       width: '100%',
       gap:'16px',
-      paddingTop: 60,
+      backgroundColor: 'transparent',
       paddingBottom: 20,
       
     },
@@ -162,22 +167,26 @@ const styles = StyleSheet.create({
       marginVertical: 10,
     },
     symptomRows:{
-        flexDirection:'row',
+        //flexDirection:'row',
         width:'100%',
         justifyContent:'center',
         flexWrap:'wrap',
         padding:20,
         gap:20,
+        backgroundColor: 'transparent',
+
         
 
     },
     symptomContainers:{
         padding:10,
         borderRadius:100,
-        backgroundColor:Colors.light.popupBackground,
+        backgroundColor:'#edd4d1',
         justifyContent:'center',
         alignContent:'center',
-        maxWidth:150,
+        width:'100%',
+        borderWidth: 1,
+        borderColor: '#492A58',
     },
     tipRows:{
         flexDirection:'row',
@@ -206,9 +215,19 @@ const styles = StyleSheet.create({
     },
     subheading:{
         fontSize:20,
-        color:Colors.light.insightButtonTextDefault,
+        color:'#edd4d1',
         fontWeight:'bold',
         textAlign:'left',
+        paddingVertical: 20,
+    },
+    section:{
+        height: 298,
+        width: '100%',
+        borderRadius:25,
+        backgroundColor: Colors.light.phaseBoxBackground,
+        justifyContent: 'center',
+        alignItems: 'center',
         padding: 20,
-    }
+
+    },
 });
