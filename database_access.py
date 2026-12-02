@@ -3,7 +3,9 @@ from contextlib import contextmanager
 from dotenv import load_dotenv
 import psycopg2
 from psycopg2.extras import RealDictCursor
+from datetime import timedelta
 
+MAX_LATE_DAYS = 45  
 load_dotenv()
 TODAY_ET = "(NOW() AT TIME ZONE 'America/New_York')::date"
 
@@ -21,23 +23,46 @@ def get_cursor():
 
 def pull_data(user_id):
     with get_cursor() as cur:
-        cur.execute("SELECT start_date, end_date, is_current, is_predicted FROM cycle WHERE userid = %s ORDER BY start_date;", (user_id,))
-        return cur.fetchall()
+        cur.execute("""
+            SELECT start_date, end_date, is_predicted
+            FROM cycle WHERE userid = %s ORDER BY start_date;
+        """, (user_id,))
+        rows = [dict(r) for r in cur.fetchall()]
+    today = get_current_date()
+
+    predicted = [r for r in rows if r["is_predicted"]]
+    first = min((r["start_date"] for r in predicted), default=None)
+    late = (today - first).days if first else 0
+
+    shift = timedelta(days=min(late, MAX_LATE_DAYS)) if late > 0 else timedelta(0)
+    for r in rows:
+        r["late_start"] = r["late_end"] = None
+        if r["is_predicted"]:
+            if late > 0 and r["start_date"] == first:
+                r["late_start"] = r["start_date"]
+                r["late_end"] = today - timedelta(days=1)   # grey from the expected day to yesterday
+            r["start_date"] += shift
+            r["end_date"] += shift
+        r["is_current"] = (not r["is_predicted"]) and r["start_date"] <= today <= r["end_date"]
+    return rows
 def pull_history(user_id):
     with get_cursor() as cur:
-        cur.execute("SELECT start_date, end_date, is_current, is_predicted FROM cycle WHERE is_predicted = FALSE AND userid = %s ORDER BY start_date;", (user_id,))
+        cur.execute("SELECT start_date, end_date, is_predicted FROM cycle WHERE is_predicted = FALSE AND userid = %s ORDER BY start_date;", (user_id,))
         return cur.fetchall()
 def replace_current_cycle(start, end, user_id):
-    print("replace_current_cycle CALLED", user_id)
     with get_cursor() as cur:
-        cur.execute("DELETE FROM cycle WHERE is_predicted = TRUE AND userid= %s;", (user_id,))
-        cur.execute("DELETE FROM CYCLE WHERE is_current=TRUE AND userid= %s;", (user_id,))
-        cur.execute(
-                    """INSERT INTO cycle (user_id, start_date, end_date, ovulation_phase_sd,
-                                        luteal_phase_sd, is_predicted, is_current, created_at, userid)
-                    VALUES (NULL, %s, %s, NULL, NULL, FALSE, TRUE, now(), %s);""",
-                    (start, end, user_id),
-                )
+        # predictions are regenerated from the new history
+        cur.execute("DELETE FROM cycle WHERE is_predicted = TRUE AND userid = %s;", (user_id,))
+        # editing: replace only the actual period this range overlaps or sits next to (10-day buffer)
+        cur.execute("""
+            DELETE FROM cycle
+            WHERE userid = %s AND is_predicted = FALSE
+              AND start_date <= %s::date + 10 AND end_date >= %s::date - 10;
+        """, (user_id, end, start))
+        cur.execute("""
+            INSERT INTO cycle (start_date, end_date, is_predicted, is_current, created_at, userid)
+            VALUES (%s, %s, FALSE, FALSE, now(), %s);
+        """, (start, end, user_id))
 
 def check_cycle(user_id):
     with get_cursor() as cur:
@@ -46,13 +71,13 @@ def check_cycle(user_id):
         return max(0, 2 - num_predicted)
 
 
-def add_new_cycle(start_date, end_date, current, predicted, created_at, user_id):
+def add_new_cycle(start_date, end_date, predicted, created_at, user_id):
     with get_cursor() as cur:
         cur.execute(
             """INSERT INTO cycle (user_id, start_date, end_date, ovulation_phase_sd,
-                                  luteal_phase_sd, is_predicted, is_current, created_at, userid)
-               VALUES (NULL, %s, %s, NULL, NULL, %s, %s, %s, %s);""",
-            (start_date, end_date, predicted, current, created_at, user_id),
+                                  luteal_phase_sd, is_predicted, created_at, userid)
+               VALUES (NULL, %s, %s, NULL, NULL, %s, %s, %s);""",
+            (start_date, end_date, predicted, created_at, user_id),
         )
 def get_current_date():
     with get_cursor() as cur:
@@ -246,3 +271,30 @@ def get_tasks_between(user_id, start, end):
             ORDER BY start_time NULLS LAST;
         """, (user_id, end, start))
         return cur.fetchall()
+def predict_from_history(history, n=2):
+    actual = sorted((h for h in history if not h["is_predicted"]), key=lambda c: c["start_date"])
+    if not actual:
+        return []
+    starts = [c["start_date"] for c in actual]
+    gaps = [(b - a).days for a, b in zip(starts, starts[1:])]
+    cycle_len = round(mean(gaps[-6:])) if gaps else 28        # 28 until there's real data
+    cycle_len = min(max(cycle_len, 21), 45)
+    period_len = max(round(mean((c["end_date"] - c["start_date"]).days + 1 for c in actual[-6:])), 1)
+    out, nxt = [], starts[-1]
+    for _ in range(n):
+        nxt = nxt + timedelta(days=cycle_len)
+        out.append((nxt, nxt + timedelta(days=period_len - 1)))
+    return out
+
+
+def refresh_predictions(user_id, history, n=2):
+    cycles = predict_from_history(history, n)
+    if not cycles:
+        return
+    with get_cursor() as cur:
+        cur.execute("DELETE FROM cycle WHERE is_predicted = TRUE AND userid = %s;", (user_id,))
+        for start, end in cycles:
+            cur.execute("""
+                INSERT INTO cycle (start_date, end_date, is_predicted, is_current, created_at, userid)
+                VALUES (%s, %s, TRUE, FALSE, now(), %s);
+            """, (start, end, user_id))

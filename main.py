@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Request, Header, Depends
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, model_validator
 from database_access import (
-    pull_data, pull_history, check_cycle, check_daily_insight, get_daily_insight,
+    pull_data, pull_history, check_cycle, check_daily_insight, get_daily_insight, refresh_predictions,
     replace_current_cycle, delete_todays_insight, get_tasks, add_task, get_goals, add_goals, set_task_done, get_pending_recommendations, apply_recommendation, dismiss_recommendation,
     get_tasks_between
 )
@@ -34,13 +34,16 @@ load_dotenv()
 def build_response(user_id):
     cycles = pull_data(user_id)
     history= pull_history(user_id)
-    needed = check_cycle(user_id)
-    if needed > 0 and history:
-        predict_next_cycles(history, needed, user_id)
-        cycles = pull_data(user_id)  
+    if check_cycle(user_id) > 0 and history:
+        refresh_predictions(user_id, history)
+        cycles = pull_data(user_id) 
+
+    late_days = next(
+        ((c["late_end"] - c["late_start"]).days + 1 for c in cycles if c.get("late_start")), 0
+    )
 
     if cycles and not check_daily_insight(user_id):
-        predict_daily_insights(cycles, user_id)
+        predict_daily_insights(cycles, user_id, late_days)
 
     insights = get_daily_insight(user_id)
     ensure_recommendations(user_id)

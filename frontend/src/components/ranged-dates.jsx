@@ -4,6 +4,8 @@ const CURRENT_COLOR = '#D662B7';
 const PREDICTED_COLOR = '#EBB0DC'; 
 const SELECTED_CYCLE_COLOR = '#B0438F';  // a selected day that is also a cycle day
 const SELECTED_NONE_COLOR = '#D9D9D9';   // a selected day with no cycle
+const LATE_COLOR = '#BDBDBD';
+
 
 // merge task dots into the cycle marks: { '2026-12-03': [{ key, color }] }
 export const withDots = (marks, dotsByDay) => {
@@ -50,6 +52,7 @@ export const toMarkedDates = (cycles) =>
     (marked, c) => ({
       ...marked,
       ...getMarkedRange(c.start_date, c.end_date, c.is_predicted ? PREDICTED_COLOR : CURRENT_COLOR),
+      ...(c.late_start ? getMarkedRange(c.late_start, c.late_end, LATE_COLOR) : {}),
     }),
     {},
   );
