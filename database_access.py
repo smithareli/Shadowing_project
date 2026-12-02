@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from datetime import timedelta
+from statistics import mean
 
 MAX_LATE_DAYS = 45  
 load_dotenv()
