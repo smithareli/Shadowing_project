@@ -64,32 +64,43 @@ def add_daily_insight(phase, user_id, symptom=None, Tips=None, Reccommendations=
     with get_cursor() as cur:
         cur.execute("SELECT pg_advisory_xact_lock(4301, 1);")
         cur.execute(
-            """INSERT INTO daily_insights (symptoms, recommendations, tips, task_ids, phase, daily_date, userid)
-               SELECT %s, %s, %s, %s, %s, %s, %s
-               WHERE NOT EXISTS (
-                   SELECT 1 FROM daily_insights WHERE daily_date = CURRENT_DATE AND userid = %s
-               );""",
-            (symptom, Reccommendations, Tips, Task_ids, phase,TODAY_ET, user_id, user_id),
+            f"""INSERT INTO daily_insights (symptoms, recommendations, tips, task_ids, phase, daily_date, userid)
+                SELECT %s, %s, %s, %s, %s, {TODAY_ET}, %s
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM daily_insights WHERE daily_date = {TODAY_ET} AND userid = %s
+                );""",
+            (symptom, Reccommendations, Tips, Task_ids, phase, user_id, user_id),
         )
 
 
 def get_daily_insight(user_id):
     with get_cursor() as cur:
         cur.execute(
-            """SELECT * FROM daily_insights
-               WHERE daily_date = %s AND userid = %s
-               LIMIT 1;""", (TODAY_ET, user_id,)
+            f"""SELECT * FROM daily_insights
+                WHERE daily_date = {TODAY_ET} AND userid = %s
+                LIMIT 1;""",
+            (user_id,),
         )
         return cur.fetchall()
+
+
 def delete_todays_insight(user_id):
     with get_cursor() as cur:
-        cur.execute("DELETE FROM daily_insights WHERE daily_date = %s AND userid = %s;", (TODAY_ET,user_id,))
+        cur.execute(
+            f"DELETE FROM daily_insights WHERE daily_date = {TODAY_ET} AND userid = %s;",
+            (user_id,),
+        )
+
 
 def check_daily_insight(user_id):
     with get_cursor() as cur:
-        cur.execute("SELECT COUNT(*) FROM daily_insights WHERE daily_date = %s AND userid = %s;", (TODAY_ET,user_id,))
-        num_insights = cur.fetchone()["count"]
-        return num_insights > 0
+        cur.execute(
+            f"SELECT COUNT(*) FROM daily_insights WHERE daily_date = {TODAY_ET} AND userid = %s;",
+            (user_id,),
+        )
+        return cur.fetchone()["count"] > 0
+
+    
 def add_task(task_name, task_description, task_location, task_start_date, task_end_date, task_start_time, task_end_time,user_id,external_id=None, source="manual"):
     with get_cursor() as cur:
         cur.execute(
@@ -225,3 +236,13 @@ def apply_recommendation(rec_id, user_id):
             (rec_id, user_id),
         )
         return True
+    
+def get_tasks_between(user_id, start, end):
+    with get_cursor() as cur:
+        cur.execute("""
+            SELECT id, name, location, start_date, end_date, start_time, end_time, done
+            FROM task
+            WHERE userid = %s AND start_date <= %s AND end_date >= %s
+            ORDER BY start_time NULLS LAST;
+        """, (user_id, end, start))
+        return cur.fetchall()
