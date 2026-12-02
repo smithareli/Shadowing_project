@@ -13,7 +13,7 @@ export default function EditCycleUI({ editMode, saving, onEdit, onSave, onCancel
     if(!editMode) {
         return (
             <Pressable style= {[styles.button, styles.edit]} onPress={onEdit}>
-                <Image source={require('@/assets/images/edit-cycle.png')} style={{ width: 24, height: 24 }} />
+                <Image source={require('@/assets/images/edit-cycle.png')} style={{ width: 24, height: 24, tintColor: '#1F092A' }} />
             </Pressable>
         );
     }

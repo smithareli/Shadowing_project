@@ -194,7 +194,18 @@ export default function HomeScreen() {
           <AddTaskModal
             visible={addTaskModalVisible}
             onClose={() => setAddTaskModalVisible(false)}
-            onSubmit={(data) => setTasks((currentTasks) => [...currentTasks, data])}
+            onSubmit={(data) =>
+              setTasks(
+                data.tasks.map((task: any) => ({
+                  taskId: String(task.id),
+                  title: task.name,
+                  description: task.description ?? '',
+                  startTime: task.start_time ?? '',
+                  endTime: task.end_time ?? '',
+                  done: !!task.done,
+                }))
+              )
+            }
             backendUrl="https://shadowing-project.onrender.com"
           />
       </ThemedView>

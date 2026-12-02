@@ -21,6 +21,14 @@ function formatTime(value?: string): string {
     .toLowerCase();         
 }
 
+function formatDate(value?: string): string {
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return '';
+
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
 function formatTimeRange(start?: string, end?: string): string {
   const s = formatTime(start);
   const e = formatTime(end);
@@ -90,6 +98,7 @@ export default function TaskUI({ taskId, title, description, startTime, endTime,
             </TouchableOpacity>
             <View style={styles.rows}>
                 <Text style={[styles.taskTitle, isEnabled && styles.taskTitleDone]}>{title}</Text>
+                <Text style={styles.taskTime}>{formatDate(startTime)}</Text>
                 <Text style={styles.taskTime}>{formatTimeRange(startTime, endTime)}</Text>
             </View>            
         </View>

@@ -20,6 +20,22 @@ type PickerField = "start_date" | "end_date" | "start_time" | "end_time" | null;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
+const pad = (n: number) => String(n).padStart(2, "0");
+const toYMD = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function createInitialTaskData(initialData?: any) {
+  const today = toYMD(new Date());
+  return {
+    title: "",
+    description: "",
+    startTime: "",
+    endTime: "",
+    ...initialData,
+    start_date: initialData?.start_date ?? today,
+    end_date: initialData?.end_date ?? today,
+  };
+}
+
 function toTimestamp(date: string, time: string): string | null {
   if (!DATE_RE.test(date) || !TIME_RE.test(time)) return null;
   const [h, m] = time.split(":");
@@ -33,10 +49,8 @@ function toTimestamp(date: string, time: string): string | null {
 export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, initialData}: Props) {
     //figure out how handle timezones later
     const { userId }= useAuth();
-    const [taskData, setTaskData] = useState(initialData || { title: "", description: "", startTime: "", endTime: "" , date: ""});
+    const [taskData, setTaskData] = useState(() => createInitialTaskData(initialData));
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const toYMD = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const toHHMM = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const toTimePickerDate = (time: string) => {
         const date = new Date();
@@ -49,8 +63,8 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
     const [picker, setPicker] = useState<PickerField>(null);
     
     useEffect(() => {
-        setTaskData(initialData || { title: "", description: "", startTime: "", endTime: "" , start_date: "", end_date: ""});
-    }, [initialData]);
+        if (visible) setTaskData(createInitialTaskData(initialData));
+    }, [initialData, visible]);
     const submit = async (data: any) => {
         if (!userId) return Alert.alert("Error", "You need to be signed in.");
 
@@ -142,6 +156,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 value={taskData[picker] ? new Date(`${taskData[picker]}T12:00:00`) : new Date()}
                                 mode="date"
                                 display={Platform.OS === "ios" ? "spinner" : "default"}
+                                textColor={Colors.light.taskListText}
                                 onChange={(event, selectedDate) => {
                                     if (event.type === "set" && selectedDate) {
                                         setTaskData({ ...taskData, [picker]: toYMD(selectedDate) });
@@ -170,6 +185,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 value={taskData[picker] ? new Date(`${taskData[picker]}T12:00:00`) : new Date()}
                                 mode="date"
                                 display={Platform.OS === "ios" ? "spinner" : "default"}
+                                textColor={Colors.light.taskListText}
                                 onChange={(event, selectedDate) => {
                                     if (event.type === "set" && selectedDate) {
                                         setTaskData({ ...taskData, [picker]: toYMD(selectedDate) });
@@ -197,6 +213,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 value={toTimePickerDate(taskData.startTime || "")}
                                 mode="time"
                                 display={Platform.OS === "ios" ? "spinner" : "default"}
+                                textColor={Colors.light.taskListText}
                                 onChange={(event, selectedDate) => {
                                     if (event.type === "set" && selectedDate) {
                                         setTaskData({ ...taskData, startTime: toHHMM(selectedDate) });
@@ -224,6 +241,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 value={toTimePickerDate(taskData.endTime || "")}
                                 mode="time"
                                 display={Platform.OS === "ios" ? "spinner" : "default"}
+                                textColor={Colors.light.taskListText}
                                 onChange={(event, selectedDate) => {
                                     if (event.type === "set" && selectedDate) {
                                         setTaskData({ ...taskData, endTime: toHHMM(selectedDate) });

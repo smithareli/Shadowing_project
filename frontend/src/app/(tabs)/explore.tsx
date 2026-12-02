@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { Colors } from '@/constants/theme';
+import AddTaskModal from '@/components/add_tasks';
 
 import { Calendar } from 'react-native-calendars';
 import { useFocusEffect } from 'expo-router';
@@ -29,6 +31,7 @@ export default function Explore() {
   const [loading, setLoading] = useState(true);
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [tasks, setTasks] = useState<CalTask[]>([]);
+  const [addTaskModalVisible, setAddTaskModalVisible] = useState(false);
   const [win, setWin] = useState(() => {
     const n = new Date();
     return windowFor(n.getFullYear(), n.getMonth() + 1);
@@ -68,6 +71,10 @@ export default function Explore() {
   }, [editMode, draft, cycles, tasks, win, selectedDate]);
 
   const dayTasks = useMemo(() => tasksOnDay(tasks, selectedDate), [tasks, selectedDate]);
+  const addTaskInitialData = useMemo(
+    () => ({ start_date: selectedDate, end_date: selectedDate }),
+    [selectedDate],
+  );
 
   if (loading) {
     return (
@@ -109,17 +116,32 @@ export default function Explore() {
         />
         </View>
 
-        <EditCycleUI
-          editMode={editMode}
-          saving={isSaving}
-          onEdit={startEditing}
-          onSave={save}
-          onCancel={cancel}
-        />
+        <View style={styles.actionButtons}>
+          <EditCycleUI
+            editMode={editMode}
+            saving={isSaving}
+            onEdit={startEditing}
+            onSave={save}
+            onCancel={cancel}
+          />
+          
+        </View>
 
         {!editMode && (
           <View style={styles.tasksSection}>
-            <Text style={styles.tasksHeading}>Tasks</Text>
+            <View style={styles.tasksHeader}>
+              <Text style={styles.tasksHeading}>Tasks</Text>
+              <Pressable
+                style={styles.addButton}
+                onPress={() => setAddTaskModalVisible(true)}
+              >
+                <MaterialCommunityIcons
+                  name="plus-thick"
+                  size={24}
+                  color={theme.addtaskbuttoniconDefault}
+                />
+              </Pressable>
+            </View>
             <ThemedView style={styles.divider} />
 
             {dayTasks.length === 0 ? (
@@ -141,6 +163,13 @@ export default function Explore() {
           </View>
         )}
       </ScrollView>
+      <AddTaskModal
+        visible={addTaskModalVisible}
+        onClose={() => setAddTaskModalVisible(false)}
+        onSubmit={loadTasks}
+        backendUrl={BACKEND_URL}
+        initialData={addTaskInitialData}
+      />
     </ThemedView>
   );
 }
@@ -199,6 +228,21 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     borderRadius: 8,
   },
+  actionButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  addButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#edc1bf',
+    borderRadius: 10,
+    width: 44,
+    height: 44,
+    marginTop: 16,
+  },
   header: { 
   width: '100%', 
   textAlign: 'center', 
@@ -208,11 +252,11 @@ const styles = StyleSheet.create({
   color:'#561532',
 },
   tasksSection: { 
-  width: '90%', 
+  width: '100%', 
   maxWidth: 420, 
   marginTop: 24,
   backgroundColor: '#edc1bf',
-  padding:20,
+  paddingHorizontal:20,
   borderRadius: 8,
 },
   tasksHeading: { 
@@ -270,4 +314,9 @@ const styles = StyleSheet.create({
       backgroundColor: Colors.light.divider,
       marginVertical: 10,
     },
+    tasksHeader:{
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      justifyContent: 'space-between',
+    }
 });

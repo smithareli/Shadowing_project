@@ -76,7 +76,7 @@ export default function InsightsScreen() {
         <ThemedView style={[styles.container, { backgroundColor: theme.background }]}>
                  <ThemedView style={styles.title_container}>
                    <ThemedText type="title" style={[styles.title, { color: theme.headerText, paddingTop: 60, }]}>
-                     {"Weekly's Insights"}
+                     {"Insights"}
                    
                    </ThemedText>
                    <ThemedView style={styles.divider} />
