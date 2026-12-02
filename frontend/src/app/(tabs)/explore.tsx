@@ -77,11 +77,11 @@ export default function Explore() {
   );
 
   if (loading) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#1F092A" />
-      </View>
-    );
+      return (
+        <View style={styles.screen}>
+          <ActivityIndicator size="large" color='#edc1bf' />
+        </View>
+      );
   }
 
   const isToday = selectedDate === ymd(new Date());
@@ -187,6 +187,7 @@ const styles = StyleSheet.create({
         flexDirection: 'column',
         alignItems: 'center',
         padding: 20,
+        backgroundColor: Colors.light.background,
         
   },
   title_container: {

@@ -62,13 +62,13 @@ export default function InsightsScreen() {
         });
     }, [userId]);
 
-    if (loading) {
-        return (
-        <View style={styles.screen}>
-            <ActivityIndicator size="large" color={theme.background} />
-        </View>
-        );
-    }
+   if (loading) {
+       return (
+         <View style={styles.screen}>
+           <ActivityIndicator size="large" color='#edc1bf' />
+         </View>
+       );
+     }
       
 
     
@@ -139,6 +139,7 @@ const styles = StyleSheet.create({
       justifyContent: 'flex-start',
       paddingHorizontal: 12,
       paddingTop: 100,
+      backgroundColor: Colors.light.background,
     },
     title_container: {
       display:'flex',

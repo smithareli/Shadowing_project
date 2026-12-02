@@ -115,7 +115,7 @@ export default function HomeScreen() {
   if (loading) {
     return (
       <View style={styles.screen}>
-        <ActivityIndicator size="large" color={theme.background} />
+        <ActivityIndicator size="large" color='#edc1bf' />
       </View>
     );
   }
@@ -131,6 +131,10 @@ export default function HomeScreen() {
               Here's today's schedule.
             </Text>
           </ThemedView>
+          <ScrollView 
+              style={styles.scroll}
+              contentContainerStyle={styles.content}
+              showsVerticalScrollIndicator={false}>
           {phase && <DailyPhase phase={phase} />}
           <ThemedView style={styles.tasks_container}>
             <ThemedView  style={styles.task_header}>
@@ -190,7 +194,8 @@ export default function HomeScreen() {
           ))}
           </ScrollView>
           </ThemedView>
-          
+          </ThemedView>
+          </ScrollView>
           <AddTaskModal
             visible={addTaskModalVisible}
             onClose={() => setAddTaskModalVisible(false)}
@@ -208,7 +213,6 @@ export default function HomeScreen() {
             }
             backendUrl="https://shadowing-project.onrender.com"
           />
-      </ThemedView>
     </ThemedView>
   );
 }
@@ -226,6 +230,7 @@ const styles = StyleSheet.create({
       justifyContent: 'flex-start',
       paddingHorizontal: 12,
       paddingTop: 100,
+      backgroundColor: Colors.light.background,
     },
     title_container: {
       display:'flex',
@@ -298,7 +303,7 @@ const styles = StyleSheet.create({
     },
     taskListContainer:{
       width: '100%',       
-      minHeight: 200,       
+      height: 400,       
       padding: 12,         
       borderRadius: 8,
       backgroundColor: '#edc1bf',
@@ -313,7 +318,7 @@ const styles = StyleSheet.create({
       paddingHorizontal:0,
       paddingVertical:0,
       alignItems:'stretch',
-      paddingBottom:40,
+      paddingBottom:0,
       
     },
 });
