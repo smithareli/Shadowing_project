@@ -207,6 +207,10 @@ const styles = StyleSheet.create({
         alignContent:'center',
         width:150,
         height:140,
+        shadowColor: '#000000', 
+        shadowOffset: { width: 0, height: 2 }, 
+        shadowOpacity: 0.4, 
+        shadowRadius: 4,
     },
     tipText:{
         fontSize:12,

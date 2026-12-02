@@ -31,7 +31,12 @@ export default function EditCycleUI({ editMode, saving, onEdit, onSave, onCancel
         
 const styles = StyleSheet.create({
     row: { alignItems: 'center', gap: 10, marginTop: 16 },
-    button: { paddingVertical: 12, paddingHorizontal: 32, borderRadius: 8, marginTop: 16 },
+    button: { paddingVertical: 12, paddingHorizontal: 32, borderRadius: 8, marginTop: 16,
+        shadowColor: '#000000', 
+        shadowOffset: { width: 0, height: 2 }, 
+        shadowOpacity: 0.4, 
+        shadowRadius: 4,
+    },
     edit: { backgroundColor: '#E8CFDA' },
     save: { backgroundColor: '#E8CFDA', marginTop: 0 },
     cancel: { backgroundColor: '#1F092A', marginTop: 0 },

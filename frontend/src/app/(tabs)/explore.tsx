@@ -78,7 +78,7 @@ export default function Explore() {
 
   if (loading) {
       return (
-        <View style={styles.screen}>
+        <View style={styles.loadingScreen}>
           <ActivityIndicator size="large" color='#edc1bf' />
         </View>
       );
@@ -112,6 +112,8 @@ export default function Explore() {
             textSectionTitleColor: '#561532',
             dayTextColor: '#561532',
             arrowColor: '#561532',
+            monthTextColor: '#561532',
+            textMonthFontWeight: 'bold'
           }}
         />
         </View>
@@ -138,11 +140,11 @@ export default function Explore() {
                 <MaterialCommunityIcons
                   name="plus-thick"
                   size={24}
-                  color={theme.addtaskbuttoniconDefault}
+                  color='#561532'
                 />
               </Pressable>
             </View>
-            <ThemedView style={styles.divider} />
+            <ThemedView style={[styles.divider, { backgroundColor: '#561532' }]} />
 
             {dayTasks.length === 0 ? (
               <Text style={styles.empty}>Nothing scheduled for this day.</Text>
@@ -190,6 +192,13 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.light.background,
         
   },
+  loadingScreen: {
+      flex: 1,
+      justifyContent: 'flex-start',
+      paddingHorizontal: 12,
+      paddingTop: 100,
+      backgroundColor: Colors.light.background,
+    },
   title_container: {
       display:'flex',
       justifyContent: 'flex-start',
@@ -217,7 +226,7 @@ const styles = StyleSheet.create({
     paddingBottom: 140,
   },
   container: {
-    width: '90%', 
+    width: '100%', 
     maxWidth: 420, 
     alignSelf: 'center', 
     backgroundColor: '#E8CFDA',
@@ -228,6 +237,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4, 
     shadowRadius: 4,
     borderRadius: 8,
+    borderColor: '#2e091a',
+    borderWidth: 1,
   },
   actionButtons: {
     flexDirection: 'row',
@@ -238,7 +249,7 @@ const styles = StyleSheet.create({
   addButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#edc1bf',
+    backgroundColor: '#E8CFDA',
     borderRadius: 10,
     width: 44,
     height: 44,
@@ -256,14 +267,14 @@ const styles = StyleSheet.create({
   width: '100%', 
   maxWidth: 420, 
   marginTop: 24,
-  backgroundColor: '#edc1bf',
+  backgroundColor: "#ede4e2",
   paddingHorizontal:20,
   borderRadius: 8,
 },
   tasksHeading: { 
   fontSize: 22, 
   fontWeight: '700', 
-  color: '#1F092A', 
+  color: '#39124d', 
   marginBottom: 6 
 },
   empty: { 
@@ -319,5 +330,6 @@ const styles = StyleSheet.create({
       flexDirection: 'row',
       alignItems: 'flex-end',
       justifyContent: 'space-between',
+      
     }
 });

@@ -10,6 +10,7 @@ import { Colors } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { MaterialCommunityIcons} from '@expo/vector-icons';
 import {useAuth} from '@/lib/auth-context';
+import { Color } from 'expo-router';
 
 
 type Task = {
@@ -168,7 +169,7 @@ export default function HomeScreen() {
                 <MaterialCommunityIcons
                   name="plus-thick"
                   size={24}
-                  color={theme.addtaskbuttoniconDefault}
+                  color='#ffffff'
                 />
               </Pressable>
             </ThemedView>
@@ -267,6 +268,7 @@ const styles = StyleSheet.create({
         marginBottom: 0,
         paddingBottom:0,
         backgroundColor: '#edd4d1',
+        gap: 10,
     },
     button_container: {
         borderRadius: 10,
@@ -295,7 +297,7 @@ const styles = StyleSheet.create({
     addbuttoncontainer: {
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: '#edc1bf',
+      backgroundColor: Colors.light.GooglecalendarButtonSelected,
       borderRadius: 10,
       width: 44,
       height: 44,
@@ -309,6 +311,7 @@ const styles = StyleSheet.create({
       backgroundColor: '#edc1bf',
       alignContent:"flex-start",
       justifyContent:"flex-start"
+      
 
     },
     scroll:{
