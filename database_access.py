@@ -147,7 +147,7 @@ def get_tasks(user_id):
         cur.execute("""
             SELECT * FROM task
             WHERE (start_date <= (NOW() AT TIME ZONE 'America/New_York')::date
-            AND end_date   >= (NOW() AT TIME ZONE 'America/New_York')::date AND userid= %s) OR (end_date <=(NOW() AT TIME ZONE 'America/New_York')::date AND done=false AND userid=%s);
+            AND end_date   >= (NOW() AT TIME ZONE 'America/New_York')::date AND userid= %s) OR (end_date <=(NOW() AT TIME ZONE 'America/New_York')::date AND done=false AND userid=%s ORDER BY start_time);
         """, (user_id,user_id))       
         return cur.fetchall()
 def task_for_recs(user_id):
