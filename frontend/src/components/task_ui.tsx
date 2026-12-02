@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import { Colors } from '@/constants/theme';
 import { ThemedView } from "./themed-view";
 import { useAuth } from "@/lib/auth-context";
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+
 function formatTime(value?: string): string {
   if (!value) return '';
   let d = new Date(value);
@@ -44,9 +46,11 @@ type TaskProps = {
     done?:boolean;
     backendUrl:string;
     onDoneChange?: (taskId: string, done: boolean) => void;
+    onEdit?: () => void;          // when missing, no edit button is shown
+
 
 };
-export default function TaskUI({ taskId, title, description, startTime, endTime, done=false, backendUrl, onDoneChange }: TaskProps) {
+export default function TaskUI({ taskId, title, description, startTime, endTime, done=false, backendUrl, onDoneChange, onEdit }: TaskProps) {
    
     const [isEnabled, setIsEnabled] = useState(done);
     const [busy, setBusy] = useState(false);
@@ -100,7 +104,18 @@ export default function TaskUI({ taskId, title, description, startTime, endTime,
                 <Text style={[styles.taskTitle, isEnabled && styles.taskTitleDone]}>{title}</Text>
                 <Text style={styles.taskTime}>{formatDate(startTime)}</Text>
                 <Text style={styles.taskTime}>{formatTimeRange(startTime, endTime)}</Text>
-            </View>            
+            </View>
+        {onEdit ? (
+            <TouchableOpacity
+                style={styles.editButton}
+                onPress={onEdit}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel={`Edit ${title}`}
+            >
+                <MaterialCommunityIcons name="pencil" size={20} color={Colors.light.taskListText} />
+            </TouchableOpacity>
+        ) : null}       
         </View>
         <ThemedView style={styles.divider} />
         </View>
@@ -153,7 +168,11 @@ const styles = StyleSheet.create({
     rows: {
         flexDirection: "column",
         marginLeft: 10,
-        
+        flex: 1,                 // takes the free space, which pushes the pencil right
+    },
+    editButton: {
+        padding: 8,
+        alignSelf: 'center',
     },
     divider:{
       height: 2,

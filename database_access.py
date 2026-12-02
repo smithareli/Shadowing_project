@@ -299,3 +299,20 @@ def refresh_predictions(user_id, history, n=2):
                 INSERT INTO cycle (start_date, end_date, is_predicted, is_current, created_at, userid)
                 VALUES (%s, %s, TRUE, FALSE, now(), %s);
             """, (start, end, user_id))
+
+def update_task(task_id, name, description, location, start_date, end_date,
+                start_time, end_time, user_id):
+    with get_cursor() as cur:
+        cur.execute("""
+            UPDATE task
+            SET name=%s, description=%s, location=%s, start_date=%s, end_date=%s,
+                start_time=%s, end_time=%s
+            WHERE id=%s AND userid=%s AND source IS DISTINCT FROM 'google';
+        """, (name, description, location, start_date, end_date,
+              start_time, end_time, task_id, user_id))
+        updated = cur.rowcount
+        if updated:   # a pending suggestion built on the old time is now stale
+            cur.execute("""UPDATE recommendation SET status='dismissed'
+                           WHERE task_id=%s AND userid=%s AND status='pending';""",
+                        (task_id, user_id))
+        return updated

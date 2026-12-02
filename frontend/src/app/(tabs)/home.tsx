@@ -11,16 +11,29 @@ import { Ionicons } from '@expo/vector-icons';
 import { MaterialCommunityIcons} from '@expo/vector-icons';
 import {useAuth} from '@/lib/auth-context';
 import { Color } from 'expo-router';
-
+import { useMemo } from 'react';
+import { taskToForm } from '@/lib/task-form';
 
 type Task = {
   taskId: string;
   title: string;
   description: string;
+  location: string | null;
+  source: string | null;
   startTime: string;
   endTime: string;
   done: boolean
 };
+const mapTask = (t: any): Task => ({
+  taskId: String(t.id),
+  title: t.name,
+  description: t.description ?? '',
+  location: t.location ?? null,
+  source: t.source ?? null,
+  startTime: t.start_time ?? '',
+  endTime: t.end_time ?? '',
+  done: !!t.done,
+});
 
 type CalendarEvent = {
   id: string;
@@ -40,12 +53,15 @@ export default function HomeScreen() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [addTaskModalVisible, setAddTaskModalVisible] = useState(false);
   const { userId } = useAuth();
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const formData = useMemo(() => (editingTask ? taskToForm(editingTask) : undefined), [editingTask]);
   (console.log(userId));
 
   // home screen
   const handleDoneChange = (taskId: string, done: boolean) =>
     setTasks((ts) => ts.map((t) => (t.taskId === taskId ? { ...t, done } : t)));
-
+  const openAdd = () => { setEditingTask(null); setAddTaskModalVisible(true); };
+  const openEdit = (t: Task) => { setEditingTask(t); setAddTaskModalVisible(true); };
   const loadGoogleCalendarEvents = async () => {
     setCalendarLoading(true);
     try {
@@ -59,14 +75,7 @@ export default function HomeScreen() {
         throw new Error('Backend response must contain a tasks array.');
       }
       setTasks(
-        json.tasks.map((task: any) => ({
-          taskId: String(task.id),
-          title: task.name,
-          description: task.description ?? '',
-          startTime: task.start_time ?? '',
-          endTime: task.end_time ?? '',
-          done: !!task.done,
-        }))
+        json.tasks.map(mapTask)
       );
     } catch (error: unknown) {
       console.error('Error fetching Google Calendar events:', error);
@@ -95,14 +104,7 @@ export default function HomeScreen() {
         setPhase(json.phase);
         if (Array.isArray(json.tasks)) {
           setTasks(
-            json.tasks.map((task: any) => ({
-              taskId: String(task.id),
-              title: task.name,
-              description: task.description ?? '',
-              startTime: task.start_time ?? '',
-              endTime: task.end_time ?? '',
-              done: !!task.done,
-            }))
+            json.tasks.map(mapTask)
           );
         }
         setLoading(false);
@@ -165,7 +167,7 @@ export default function HomeScreen() {
                     {calendarLoading ? 'Loading...' : 'Google Calendar'}
                   </Text>
                 </Pressable>
-              <Pressable style={styles.addbuttoncontainer} onPress={() => setAddTaskModalVisible(true)}>
+              <Pressable style={styles.addbuttoncontainer} onPress={openAdd}>
                 <MaterialCommunityIcons
                   name="plus-thick"
                   size={24}
@@ -191,6 +193,7 @@ export default function HomeScreen() {
               done={task.done}
               backendUrl="https://shadowing-project.onrender.com"
               onDoneChange={handleDoneChange}
+              onEdit={task.source === 'google' ? undefined : () => openEdit(task)}
             />
           ))}
           </ScrollView>
@@ -199,18 +202,10 @@ export default function HomeScreen() {
           </ScrollView>
           <AddTaskModal
             visible={addTaskModalVisible}
+            initialData={formData}
             onClose={() => setAddTaskModalVisible(false)}
             onSubmit={(data) =>
-              setTasks(
-                data.tasks.map((task: any) => ({
-                  taskId: String(task.id),
-                  title: task.name,
-                  description: task.description ?? '',
-                  startTime: task.start_time ?? '',
-                  endTime: task.end_time ?? '',
-                  done: !!task.done,
-                }))
-              )
+              setTasks((data.tasks ?? []).map(mapTask))
             }
             backendUrl="https://shadowing-project.onrender.com"
           />

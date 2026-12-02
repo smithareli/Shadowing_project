@@ -51,6 +51,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
     const { userId }= useAuth();
     const [taskData, setTaskData] = useState(() => createInitialTaskData(initialData));
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const isEdit = initialData?.id != null;
     const toHHMM = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const toTimePickerDate = (time: string) => {
         const date = new Date();
@@ -78,6 +79,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
         if (new Date(end) < new Date(start)) return Alert.alert("Error", "End must be after the start.");
 
         const payload = {
+            ...(isEdit ? { id: Number(initialData.id) } : {}),
             name: title,
             description: data.description?.trim() ?? "",
             location: data.location?.trim() || null,
@@ -89,8 +91,8 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
 
         setIsSubmitting(true);
         try {
-            const response = await fetch(`${backendUrl}/add-task`, {
-            method: "POST",
+            const response = await fetch(`${backendUrl}${isEdit ? "/update-task" : "/add-task"}`, {
+            method: isEdit ? "PUT" : "POST",
             headers: { "Content-Type": "application/json", "X-User-id": userId },
             body: JSON.stringify(payload),
             });
@@ -119,7 +121,7 @@ export default function AddTaskModal({visible,  onClose, onSubmit, backendUrl, i
                                 size={30}
                                 color={Colors.light.addtaskbuttoniconDefault}/>
                             </Pressable>
-                            <Text style= {styles.popupTitle}> Add Task</Text>
+                            <Text style= {styles.popupTitle}>{isEdit ? "Edit Task" : "Add Task"}</Text>
                             <Pressable style={styles.promptButton} onPress={handleSubmit} disabled={isSubmitting}>
                                 {isSubmitting ? (
                                     <ActivityIndicator />
