@@ -1,12 +1,13 @@
 import { expandRange } from '@/components/edit_cycle';
 
 export type CalTask = {
-  id: string; name: string; location: string | null;
+  id: string; name: string; description: string; location: string | null; source: string | null;
   startDate: string; endDate: string; startTime: string; endTime: string; done: boolean;
 };
 
 export const mapCalTask = (t: any): CalTask => ({
-  id: String(t.id), name: t.name ?? '(Untitled)', location: t.location || null,
+  id: String(t.id), name: t.name ?? '(Untitled)', description: t.description ?? '',
+  location: t.location || null, source: t.source ?? null,
   startDate: t.start_date, endDate: t.end_date,
   startTime: t.start_time ?? '', endTime: t.end_time ?? '', done: !!t.done,
 });

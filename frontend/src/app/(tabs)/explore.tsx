@@ -14,8 +14,11 @@ import EditCycleUI from '../../components/edit_cycle_ui';
 import { useAuth } from '@/lib/auth-context';
 import { CalTask, mapCalTask, ymd, tasksOnDay, toDots } from '@/lib/calendar-tasks';
 import { formatTime } from '@/lib/format-time';
+import { calTaskToForm } from '@/lib/task-form';
+
 
 const BACKEND_URL = 'https://shadowing-project.onrender.com';
+
 
 const windowFor = (year: number, month: number) => {
   const s = new Date(year, month - 1, 1); s.setDate(s.getDate() - 7);   // includes the greyed-out days
@@ -32,6 +35,18 @@ export default function Explore() {
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [tasks, setTasks] = useState<CalTask[]>([]);
   const [addTaskModalVisible, setAddTaskModalVisible] = useState(false);
+  const [editingTask, setEditingTask] = useState<CalTask | null>(null);
+
+  const modalData = useMemo(
+    () => (editingTask
+      ? calTaskToForm(editingTask)
+      : { start_date: selectedDate, end_date: selectedDate }),
+    [editingTask, selectedDate],
+  );
+
+  const openAdd = () => { setEditingTask(null); setAddTaskModalVisible(true); };
+  const openEdit = (t: CalTask) => { setEditingTask(t); setAddTaskModalVisible(true); };
+
   const [win, setWin] = useState(() => {
     const n = new Date();
     return windowFor(n.getFullYear(), n.getMonth() + 1);
@@ -133,10 +148,7 @@ export default function Explore() {
           <View style={styles.tasksSection}>
             <View style={styles.tasksHeader}>
               <Text style={styles.tasksHeading}>Tasks</Text>
-              <Pressable
-                style={styles.addButton}
-                onPress={() => setAddTaskModalVisible(true)}
-              >
+              <Pressable style={styles.addButton} onPress={openAdd}>
                 <MaterialCommunityIcons
                   name="plus-thick"
                   size={24}
@@ -151,15 +163,26 @@ export default function Explore() {
             ) : (
               dayTasks.map((t) => (
                 <View key={t.id} style={styles.taskRow}>
-                  <View style={[styles.bullet, { backgroundColor: t.done ? '#BDBDBD' : '#4A90E2' }]} />
-                  <View style={styles.taskBody}>
-                    <Text style={styles.taskMeta}>
-                      {dayLabel}{t.startTime ? `, ${formatTime(t.startTime)}` : ''}
-                    </Text>
-                    <Text style={[styles.taskName, t.done && styles.taskDone]}>{t.name}</Text>
-                    {t.location ? <Text style={styles.chip}>{t.location}</Text> : null}
-                  </View>
+                <View style={[styles.bullet, { backgroundColor: t.done ? '#BDBDBD' : '#4A90E2' }]} />
+                <View style={styles.taskBody}>
+                  <Text style={styles.taskMeta}>
+                    {dayLabel}{t.startTime ? `, ${formatTime(t.startTime)}` : ''}
+                  </Text>
+                  <Text style={[styles.taskName, t.done && styles.taskDone]}>{t.name}</Text>
+                  {t.location ? <Text style={styles.chip}>{t.location}</Text> : null}
                 </View>
+                {t.source !== 'google' && (
+                  <Pressable
+                    style={styles.editButton}
+                    onPress={() => openEdit(t)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Edit ${t.name}`}
+                  >
+                    <MaterialCommunityIcons name="pencil" size={20} color="#561532" />
+                  </Pressable>
+                )}
+              </View>
               ))
             )}
           </View>
@@ -170,7 +193,7 @@ export default function Explore() {
         onClose={() => setAddTaskModalVisible(false)}
         onSubmit={loadTasks}
         backendUrl={BACKEND_URL}
-        initialData={addTaskInitialData}
+        initialData={modalData}
       />
     </ThemedView>
   );
@@ -331,5 +354,6 @@ const styles = StyleSheet.create({
       alignItems: 'flex-end',
       justifyContent: 'space-between',
       
-    }
+    },
+    editButton: { padding: 6, alignSelf: 'center' },
 });

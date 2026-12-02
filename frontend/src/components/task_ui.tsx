@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
         flex: 1,                 // takes the free space, which pushes the pencil right
     },
     editButton: {
-        padding: 8,
-        alignSelf: 'center',
+        paddingHorizontal: 30,
+        alignSelf: 'flex-start',
     },
     divider:{
       height: 2,

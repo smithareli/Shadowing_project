@@ -266,7 +266,8 @@ def apply_recommendation(rec_id, user_id):
 def get_tasks_between(user_id, start, end):
     with get_cursor() as cur:
         cur.execute("""
-            SELECT id, name, location, start_date, end_date, start_time, end_time, done
+            SELECT id, name, description, location, source, start_date, end_date,
+                   start_time, end_time, done
             FROM task
             WHERE userid = %s AND start_date <= %s AND end_date >= %s
             ORDER BY start_time NULLS LAST;
