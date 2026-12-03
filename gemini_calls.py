@@ -11,6 +11,7 @@ from database_access import add_new_cycle, pull_data, add_daily_insight, get_cur
 load_dotenv()
 
 client = genai.Client()
+"""
 def predict_next_cycles(rows, predicted, user_id):
     today = get_current_date()
     last_end = max((r["end_date"] for r in rows), default=today)
@@ -55,15 +56,22 @@ def predict_next_cycles(rows, predicted, user_id):
             continue
         add_new_cycle(cycle["start_date"], cycle["end_date"], False, True, None, user_id)
     return pull_data(user_id)
-def predict_daily_insights(rows, user_id):
+"""
+def predict_daily_insights(rows, user_id, late_days=0):
     insight_date = get_current_date()
+    late_note = (
+        f"The next period is {late_days} day(s) later than predicted. Do not speculate about "
+        "medical causes, and do not state the phase with false certainty.\n"
+        if late_days else ""
+    )
     interaction = client.interactions.create(
                 model="gemini-3.8-flash",
                 input=(
                     f"Generate exactly one daily insight for {insight_date} using this data: {rows}\n"
+                    f"{late_note}"
                     "For the daily insight, phase refers to the current phase in the menstrual cycle.\n"
                     "Symptoms should be a list of 3 symptoms associated with that phase.\n"
-                    "Tips should be a list of 4 tips associated with that phase.\n"
+                    "Tips should be a list of 4 tips associated with that phase Do not give medical advice.\n"
                     "Do not generate insights for any other date."
                 ),
                 response_format={

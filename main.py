@@ -5,11 +5,11 @@ from fastapi import FastAPI, HTTPException, Request, Header, Depends
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, model_validator
 from database_access import (
-    pull_data, pull_history, check_cycle, check_daily_insight, get_daily_insight,
+    pull_data, pull_history, check_cycle, check_daily_insight, get_daily_insight, refresh_predictions,
     replace_current_cycle, delete_todays_insight, get_tasks, add_task, get_goals, add_goals, set_task_done, get_pending_recommendations, apply_recommendation, dismiss_recommendation,
-    get_tasks_between
+    get_tasks_between, update_task
 )
-from gemini_calls import predict_next_cycles, predict_daily_insights
+from gemini_calls import predict_daily_insights
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from calendar_access import get_calendar_events
@@ -34,13 +34,16 @@ load_dotenv()
 def build_response(user_id):
     cycles = pull_data(user_id)
     history= pull_history(user_id)
-    needed = check_cycle(user_id)
-    if needed > 0 and history:
-        predict_next_cycles(history, needed, user_id)
-        cycles = pull_data(user_id)  
+    if check_cycle(user_id) > 0 and history:
+        refresh_predictions(user_id, history)
+        cycles = pull_data(user_id) 
+
+    late_days = next(
+        ((c["late_end"] - c["late_start"]).days + 1 for c in cycles if c.get("late_start")), 0
+    )
 
     if cycles and not check_daily_insight(user_id):
-        predict_daily_insights(cycles, user_id)
+        predict_daily_insights(cycles, user_id, late_days)
 
     insights = get_daily_insight(user_id)
     ensure_recommendations(user_id)
@@ -178,3 +181,12 @@ def tasks_in_range(start: date, end: date, user_id: str = Depends(current_user_i
     if end < start or (end - start).days > 62:
         raise HTTPException(status_code=400, detail="Invalid range")
     return {"tasks": get_tasks_between(user_id, start, end)}
+class TaskUpdateIn(TaskIn):
+    id: int
+
+@app.put("/update-task")
+def update_task_route(body: TaskUpdateIn, user_id: str = Depends(current_user_id)):
+    if update_task(body.id, body.name, body.description, body.location, body.start_date,
+                   body.end_date, body.start_time, body.end_time, user_id) == 0:
+        raise HTTPException(status_code=404, detail="Task not found or not editable")
+    return build_response(user_id)

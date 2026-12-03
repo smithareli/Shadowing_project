@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
             recContainer:{
                 width:'100%',
                 padding:20,
-                backgroundColor:"#E2CDC8",
+                backgroundColor:'#edc1bf',
                 borderRadius:10,
 
             },
@@ -86,6 +86,10 @@ const styles = StyleSheet.create({
                 padding:10,
                 justifyContent:'center',
                 alignItems:'center',
+                shadowColor: '#000000', 
+                shadowOffset: { width: 0, height: 2 }, 
+                shadowOpacity: 0.4, 
+                shadowRadius: 4,
             },
             implementText:{
                 color:'#561532',
@@ -99,6 +103,10 @@ const styles = StyleSheet.create({
                 padding:10,
                 justifyContent:'center',
                 alignItems:'center',
+                shadowColor: '#000000', 
+                shadowOffset: { width: 0, height: 2 }, 
+                shadowOpacity: 0.4, 
+                shadowRadius: 4,
             },
             ignoreText:{
                 color:'#FFFFFF',

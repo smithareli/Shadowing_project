@@ -10,16 +10,30 @@ import { Colors } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { MaterialCommunityIcons} from '@expo/vector-icons';
 import {useAuth} from '@/lib/auth-context';
-
+import { Color } from 'expo-router';
+import { useMemo } from 'react';
+import { taskToForm } from '@/lib/task-form';
 
 type Task = {
   taskId: string;
   title: string;
   description: string;
+  location: string | null;
+  source: string | null;
   startTime: string;
   endTime: string;
   done: boolean
 };
+const mapTask = (t: any): Task => ({
+  taskId: String(t.id),
+  title: t.name,
+  description: t.description ?? '',
+  location: t.location ?? null,
+  source: t.source ?? null,
+  startTime: t.start_time ?? '',
+  endTime: t.end_time ?? '',
+  done: !!t.done,
+});
 
 type CalendarEvent = {
   id: string;
@@ -39,12 +53,15 @@ export default function HomeScreen() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [addTaskModalVisible, setAddTaskModalVisible] = useState(false);
   const { userId } = useAuth();
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const formData = useMemo(() => (editingTask ? taskToForm(editingTask) : undefined), [editingTask]);
   (console.log(userId));
 
   // home screen
   const handleDoneChange = (taskId: string, done: boolean) =>
     setTasks((ts) => ts.map((t) => (t.taskId === taskId ? { ...t, done } : t)));
-
+  const openAdd = () => { setEditingTask(null); setAddTaskModalVisible(true); };
+  const openEdit = (t: Task) => { setEditingTask(t); setAddTaskModalVisible(true); };
   const loadGoogleCalendarEvents = async () => {
     setCalendarLoading(true);
     try {
@@ -58,14 +75,7 @@ export default function HomeScreen() {
         throw new Error('Backend response must contain a tasks array.');
       }
       setTasks(
-        json.tasks.map((task: any) => ({
-          taskId: String(task.id),
-          title: task.name,
-          description: task.description ?? '',
-          startTime: task.start_time ?? '',
-          endTime: task.end_time ?? '',
-          done: !!task.done,
-        }))
+        json.tasks.map(mapTask)
       );
     } catch (error: unknown) {
       console.error('Error fetching Google Calendar events:', error);
@@ -94,14 +104,7 @@ export default function HomeScreen() {
         setPhase(json.phase);
         if (Array.isArray(json.tasks)) {
           setTasks(
-            json.tasks.map((task: any) => ({
-              taskId: String(task.id),
-              title: task.name,
-              description: task.description ?? '',
-              startTime: task.start_time ?? '',
-              endTime: task.end_time ?? '',
-              done: !!task.done,
-            }))
+            json.tasks.map(mapTask)
           );
         }
         setLoading(false);
@@ -115,7 +118,7 @@ export default function HomeScreen() {
   if (loading) {
     return (
       <View style={styles.screen}>
-        <ActivityIndicator size="large" color={theme.background} />
+        <ActivityIndicator size="large" color='#edc1bf' />
       </View>
     );
   }
@@ -131,6 +134,10 @@ export default function HomeScreen() {
               Here's today's schedule.
             </Text>
           </ThemedView>
+          <ScrollView 
+              style={styles.scroll}
+              contentContainerStyle={styles.content}
+              showsVerticalScrollIndicator={false}>
           {phase && <DailyPhase phase={phase} />}
           <ThemedView style={styles.tasks_container}>
             <ThemedView  style={styles.task_header}>
@@ -160,11 +167,11 @@ export default function HomeScreen() {
                     {calendarLoading ? 'Loading...' : 'Google Calendar'}
                   </Text>
                 </Pressable>
-              <Pressable style={styles.addbuttoncontainer} onPress={() => setAddTaskModalVisible(true)}>
+              <Pressable style={styles.addbuttoncontainer} onPress={openAdd}>
                 <MaterialCommunityIcons
                   name="plus-thick"
                   size={24}
-                  color={theme.addtaskbuttoniconDefault}
+                  color='#ffffff'
                 />
               </Pressable>
             </ThemedView>
@@ -186,18 +193,22 @@ export default function HomeScreen() {
               done={task.done}
               backendUrl="https://shadowing-project.onrender.com"
               onDoneChange={handleDoneChange}
+              onEdit={task.source === 'google' ? undefined : () => openEdit(task)}
             />
           ))}
           </ScrollView>
           </ThemedView>
-          
+          </ThemedView>
+          </ScrollView>
           <AddTaskModal
             visible={addTaskModalVisible}
+            initialData={formData}
             onClose={() => setAddTaskModalVisible(false)}
-            onSubmit={(data) => setTasks((currentTasks) => [...currentTasks, data])}
+            onSubmit={(data) =>
+              setTasks((data.tasks ?? []).map(mapTask))
+            }
             backendUrl="https://shadowing-project.onrender.com"
           />
-      </ThemedView>
     </ThemedView>
   );
 }
@@ -215,6 +226,7 @@ const styles = StyleSheet.create({
       justifyContent: 'flex-start',
       paddingHorizontal: 12,
       paddingTop: 100,
+      backgroundColor: Colors.light.background,
     },
     title_container: {
       display:'flex',
@@ -239,7 +251,7 @@ const styles = StyleSheet.create({
     tasks_container: {
         padding: 10,
         width: '100%',
-        backgroundColor: Colors.light.taskListBackground,
+        backgroundColor: '#edd4d1',
         borderRadius: 10,
         marginTop: 20,
         gap: 0,
@@ -250,7 +262,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 0,
         paddingBottom:0,
-        backgroundColor: Colors.light.taskListBackground,
+        backgroundColor: '#edd4d1',
+        gap: 10,
     },
     button_container: {
         borderRadius: 10,
@@ -279,21 +292,21 @@ const styles = StyleSheet.create({
     addbuttoncontainer: {
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: Colors.light.addtaskbuttonDefault,
-      width:55,
-      height:55,
-      borderTopLeftRadius: 10,
-      borderTopRightRadius:10,
+      backgroundColor: Colors.light.GooglecalendarButtonSelected,
+      borderRadius: 10,
+      width: 44,
+      height: 44,
 
     },
     taskListContainer:{
       width: '100%',       
-      minHeight: 200,       
+      height: 400,       
       padding: 12,         
       borderRadius: 8,
-      backgroundColor: Colors.light.taskitemBackground,
+      backgroundColor: '#edc1bf',
       alignContent:"flex-start",
       justifyContent:"flex-start"
+      
 
     },
     scroll:{
@@ -303,7 +316,7 @@ const styles = StyleSheet.create({
       paddingHorizontal:0,
       paddingVertical:0,
       alignItems:'stretch',
-      paddingBottom:40,
+      paddingBottom:0,
       
     },
 });

@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
         width: '100%',
         borderRadius:25,
         backgroundColor: Colors.light.phaseBoxBackground,
-        width:'100%',
         justifyContent: 'center',
         alignItems: 'center',
 
@@ -44,7 +43,7 @@ const styles = StyleSheet.create({
         padding: 10,
         borderRadius: 100,
         width:57,
-        backgroundColor: Colors.light.insightButtonDefault,
+        backgroundColor: '#edc1bf',
         justifyContent: 'center',
         alignItems: 'center',
         
