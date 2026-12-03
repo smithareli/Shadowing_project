@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         padding: 24,
-        backgroundColor: '#f0f0f0',
+        backgroundColor: '#561532',
     },
     card: {
         alignSelf: 'center',
@@ -179,13 +179,13 @@ const styles = StyleSheet.create({
         maxWidth: 440,
         padding: 28,
         borderRadius: 20,
-        backgroundColor: '#ffffff',
+        backgroundColor: '#E8CFDA',
         gap: 20,
     },
     title: {
         fontSize: 36,
         lineHeight: 42,
-        color: '#000000',
+        color: '#561532',
     },
     content: {
         gap: 16,
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     heading: {
         fontSize: 24,
         lineHeight: 30,
-        color: '#000000',
+        color: '#561532',
     },
     description: {
         color: '#444444',
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: 10,
-        backgroundColor: '#208aeF',
+        backgroundColor: '#652e47',
     },
     buttonDisabled: {
         opacity: 0.55,
